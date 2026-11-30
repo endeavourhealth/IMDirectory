@@ -28,5 +28,6 @@ Once selected a variety of means of obtaining members could be used including
 
 1. In MemberComparison.vue the members are obtained from the member comparison local store and thus no API call is
    required
-2. In SetDefinitionBuilder.vue the members are obtained via an API
+2. In SetDefinitionBuilder.vue the members are obtained via an
+3. API
 3. In ECLBuilder.vue the members are obtained via the 
