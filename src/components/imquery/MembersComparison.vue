@@ -49,6 +49,8 @@
           </div>
           <DataTable
             :rowClass="rowClass"
+            :sortField="sortField"
+            :sortOrder="sortOrder"
             :value="panel.members"
             :virtualScrollerOptions="{ itemSize: 38 }"
             class="p-datatable-sm"
@@ -57,6 +59,7 @@
             scrollable
             showGridlines
             @row-click="onRowClick"
+            @sort="onSort"
           >
             <template #empty>{{ panel.emptyMessage }}</template>
             <Column header="" style="width: 2.5rem">
@@ -65,12 +68,12 @@
                 <i v-else-if="data.change === 'removed'" v-tooltip="'Removed by the new definition'" class="fa-solid fa-minus" />
               </template>
             </Column>
-            <Column field="name" header="Name">
+            <Column :sortField="nameSortValue" field="name" header="Name" sortable>
               <template #body="{ data }: { data: ComparedMember }">
                 {{ data.code + " | " + (data.name ?? data.iri) }}
               </template>
             </Column>
-            <Column header="Status" style="width: 15%">
+            <Column :sortField="statusSortValue" header="Status" sortable style="width: 15%">
               <template #body="{ data }: { data: ComparedMember }">{{ isInactive(data) ? "Inactive" : "Active" }}</template>
             </Column>
             <Column v-if="panel.key === 'current'" header="" style="width: 3rem">
@@ -119,7 +122,7 @@
 <script lang="ts" setup>
 import { type Ref, computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Query, SearchResponse, TTIriRef } from "@endeavour/vue-library/models";
-import type { DataTableRowClickEvent } from "primevue/datatable";
+import type { DataTableRowClickEvent, DataTableSortEvent } from "primevue/datatable";
 import SecondaryTree from "@/components/shared/SecondaryTree.vue";
 import { useDirectService } from "@/composables/useDirectService";
 import { type ComparedMember, compareMembers, isInactive, isTruncated } from "@/helpers/MemberComparison";
@@ -155,6 +158,9 @@ const includeInactive = ref(false);
 const loading = ref(false);
 const loadError = ref("");
 const selectedIri = ref<string>();
+/** Shared by both panels so they stay aligned, and kept here so the sort survives reloads */
+const sortField = ref<DataTableSortEvent["sortField"]>();
+const sortOrder = ref<number>();
 const directService = useDirectService();
 let controller: AbortController | undefined;
 const filterStore = useFilterStore();
@@ -234,6 +240,19 @@ function onRowClick(event: DataTableRowClickEvent): void {
 
 async function openInNewTab(iri: string): Promise<void> {
   await directService.view(iri);
+}
+
+function onSort(event: DataTableSortEvent): void {
+  sortField.value = event.sortField;
+  sortOrder.value = event.sortOrder ?? undefined;
+}
+
+function nameSortValue(member: ComparedMember): string {
+  return (member.name ?? member.iri).toLowerCase();
+}
+
+function statusSortValue(member: ComparedMember): string {
+  return isInactive(member) ? "Inactive" : "Active";
 }
 
 function applyFilters(members: ComparedMember[]): ComparedMember[] {

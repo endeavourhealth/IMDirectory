@@ -75,6 +75,7 @@ function memberAdded(query: Query, match: Query): boolean {
     query.or.push(match);
     return true;
   }
+
   if (query.and) {
     for (const and of query.and) {
       if (memberAdded(and, match)) return true;

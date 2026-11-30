@@ -1,16 +1,29 @@
+import { cloneDeep } from "lodash-es";
+import { v4 } from "uuid";
 import { Entail, NodeSchema, Operator, QuerySchema, WhereSchema } from "@endeavour/vue-library";
 import { Bool, IM, RDF, RDFS, RuleAction, SHACL, XSD } from "@endeavour/vue-library/enums";
 import { isArrayHasLength } from "@endeavour/vue-library/helpers";
 import type { Node, NodeShape, Path, PropertyRange, PropertyShape, Query, QueryRequest, Return, When, Where } from "@endeavour/vue-library/models";
-
-import { cloneDeep } from "lodash-es";
 import type { TreeNode } from "primevue/treenode";
-import { v4 } from "uuid";
-
 import { Relativity } from "@/enums";
 import { PropertyMatch } from "@/interfaces/PropertyMatch";
 import { Orderable, SearchBinding, SearchOptions } from "@/models";
 import { DataModelService, QueryService } from "@/services";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 interface Options {
   value: string;
@@ -677,6 +690,15 @@ export function addFilter(match: Query, node: TreeNode, optional: boolean): stri
   match.invalid = false;
   return nodeRef;
 }
+export function hasDefinition(query:Query|undefined): boolean {
+  if (query) {
+    if (query.is) {
+      if (query.is.iri || query.is.in?.length || query.is.query) return true;
+    }
+    if (query.where || query.or || query.and) return true;
+  }
+  return false;
+}
 
 export function addWhereToWhen(when: When, match: Query, node: TreeNode): string | undefined {
   let nodeRef;
@@ -687,6 +709,11 @@ export function addWhereToWhen(when: When, match: Query, node: TreeNode): string
     }
     if (node.data.rangeType != SHACL.NODESHAPE) {
       const where = createWhere(node.data.iri, node.data.rangeType, nodeRef);
+
+
+
+
+
       if (when.and) when.and.push(where);
       else if (when.or) when.or.push(where);
       else if (when.iri) {
