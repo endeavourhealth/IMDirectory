@@ -19,7 +19,7 @@
         <span v-if="item.description" v-html="item.description"></span>
         <IMViewerLink v-if="item.iri" :action="editMode ? 'view' : 'select'" :iri="item.iri" :label="item.name" />
         <span v-if="item.parameter">"{{ item.parameter }}" passed into query as a parameter at run time</span>
-        <span v-if="item.entails==Entail.descendantsOrSelfOf">+subtypes</span>
+        <span v-if="item.entails == Entail.descendantsOrSelfOf">+subtypes</span>
       </li>
     </ul>
   </div>
@@ -47,12 +47,10 @@
 
 <script lang="ts" setup>
 import { Ref, computed, ref } from "vue";
-
 import { IMFontAwesomeIcon } from "@endeavour/vue-library/components";
-import { Bool,Entail } from "@endeavour/vue-library/enums";
+import { Bool, Entail } from "@endeavour/vue-library/enums";
 import { getIconColor, getTypeIcon, isArrayHasLength } from "@endeavour/vue-library/helpers";
 import type { Where } from "@endeavour/vue-library/models";
-
 import ValueSentenceDisplay from "@/components/imquery/ValueSentenceDisplay.vue";
 import IMViewerLink from "@/components/shared/IMViewerLink.vue";
 import { buildValueSentence, getIsOperator, getRelativeTo } from "@/helpers/QueryEditorMethods";
@@ -114,7 +112,7 @@ function getOperator(operator: Bool | undefined, index: number): string {
 
 <style scoped>
 .tight-spacing {
-  margin-top: -1rem;
+  margin-top: 0.5rem;
   margin-bottom: 0.5rem;
   padding-left: 3rem;
 }

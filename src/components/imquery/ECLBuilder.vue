@@ -81,6 +81,7 @@
       <Button class="p-button-primary" data-testid="ecl-ok-button" icon="fa-solid fa-check" label="OK" @click="submit" />
     </template>
   </Dialog>
+
   <MembersComparison
     v-if="showComparison && setIri && comparisonQuery"
     :query="comparisonQuery"
@@ -107,6 +108,8 @@ import { type ComparedMember, addMemberToDefinition } from "@/helpers/MemberComp
 import { type ECLQueryRequest } from "@/models";
 import EclService from "@/services/EclService";
 import QueryService from "@/services/QueryService";
+import { hasDefinition } from "@/helpers/buildQuery";
+
 
 interface Props {
   showDialog?: boolean;
@@ -142,7 +145,7 @@ const op = ref();
 const group: Ref<number[]> = ref([]);
 const showComparison = ref(false);
 const comparisonQuery: Ref<Query | undefined> = ref();
-const isDefined = computed(() => hasDefinition());
+const isDefined = computed(() => hasDefinition(build.value));
 provide("wasDraggedAndDropped", wasDraggedAndDropped);
 provide("includeTerms", readonly(includeTerms));
 provide("forceValidation", readonly(forceValidation));
@@ -220,18 +223,10 @@ async function submit(): Promise<void> {
     } else emit("eclSubmitted", eclQuery);
   }
 }
-function hasDefinition(): boolean {
-  if (build.value) {
-    if (build.value.is) {
-      if (build.value.is.iri || build.value.is.in?.length || build.value.is.query) return true;
-    }
-    if (build.value.where || build.value.or || build.value.and) return true;
-  }
-  return false;
-}
+
 
 async function compareMembers(): Promise<void> {
-  if (!props.setIri || !hasDefinition()) return;
+  if (!props.setIri || !hasDefinition(build.value)) return;
   // Compare against the same query that submit() would produce
   const optimised = await QueryService.optimiseECLQuery(cloneDeep(build.value));
   comparisonQuery.value = includeSubtypes(optimised);
