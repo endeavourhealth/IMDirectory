@@ -32,6 +32,8 @@ async function fetchConfig(): Promise<AuthConfig | undefined> {
 let config: Promise<AuthConfig | undefined> | undefined;
 let manager: Promise<UserManager | undefined> | undefined;
 let refreshing: Promise<User | null> | undefined;
+/** ID token of a session IMAPI refused. Held in memory only, because Casdoor cannot end its own session without it. */
+let rejectedIdToken: string | undefined;
 
 function getConfig(): Promise<AuthConfig | undefined> {
   return (config ??= fetchConfig().catch(e => {
@@ -84,6 +86,11 @@ function currentRoute(): string {
   return window.location.hash.replace(/^#/, "") || "/";
 }
 
+/** Pages that report an access problem. Coming back to one after signing in would show a problem that no longer exists. */
+function toReturnPath(route: string): string {
+  return /^\/(401|unauthorised)(?=[/?#]|$)/.test(route) ? "/" : route;
+}
+
 /** The sign-up variant of an authorize URL: same request, different Casdoor page. */
 export function toSignupUrl(authorizeUrl: string): string {
   return authorizeUrl.replace(LOGIN_PATH, SIGNUP_PATH);
@@ -92,12 +99,14 @@ export function toSignupUrl(authorizeUrl: string): string {
 const AuthService = {
   /** Sends the browser to Casdoor to sign in, returning to `returnTo` (a router path) afterwards. */
   async login(returnTo: string = currentRoute()): Promise<void> {
-    await (await requireManager()).signinRedirect({ state: { returnTo } satisfies SigninState });
+    await (await requireManager()).signinRedirect({ state: { returnTo: toReturnPath(returnTo) } satisfies SigninState });
   },
 
   /** As `login`, but starting on Casdoor's sign-up page. */
   async register(returnTo: string = currentRoute()): Promise<void> {
-    const request = await new OidcClient(createSettings(await requireConfig())).createSigninRequest({ state: { returnTo } satisfies SigninState });
+    const request = await new OidcClient(createSettings(await requireConfig())).createSigninRequest({
+      state: { returnTo: toReturnPath(returnTo) } satisfies SigninState
+    });
     window.location.assign(toSignupUrl(request.url));
   },
 
@@ -109,7 +118,7 @@ const AuthService = {
       return;
     }
     try {
-      await userManager.signoutRedirect();
+      await userManager.signoutRedirect(rejectedIdToken ? { id_token_hint: rejectedIdToken } : undefined);
     } catch (e) {
       console.warn("Could not sign out of Casdoor, clearing the local session only", e);
       await userManager.removeUser();
@@ -119,6 +128,18 @@ const AuthService = {
 
   async clearSession() {
     await (await getManagerOrUndefined())?.removeUser();
+  },
+
+  /** Drops a session whose user IMAPI refuses, so it is not sent again. `logout` can still sign that user out of Casdoor until the page reloads. */
+  async rejectSession(): Promise<void> {
+    const userManager = await getManagerOrUndefined();
+    if (!userManager) return;
+    rejectedIdToken = (await userManager.getUser())?.id_token;
+    await userManager.removeUser();
+  },
+
+  hasRejectedSession(): boolean {
+    return rejectedIdToken !== undefined;
   },
 
   async profileUrl(): Promise<string> {

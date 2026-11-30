@@ -7,7 +7,7 @@
       <span>Please logout below and login with an authorised account.</span>
     </p>
     <div class="button-container">
-      <Button label="Logout" :loading="clicked" :disabled="!hasSession || clicked" @click="logout()" icon="fa-solid fa-fw fa-arrow-right-from-bracket" />
+      <Button label="Logout" :loading="clicked" :disabled="clicked" @click="logout()" icon="fa-solid fa-fw fa-arrow-right-from-bracket" />
     </div>
   </div>
 </template>
@@ -15,11 +15,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 
-import { isObjectHasKeys } from "@endeavour/vue-library/helpers";
+import { useUserStore } from "@endeavour/vue-library/stores";
 
 import { useRouter } from "vue-router";
 
-import { AuthService, SecurityService } from "@/services";
+import { AuthService } from "@/services";
 
 interface Props {
   requiredAccess?: string;
@@ -28,25 +28,12 @@ interface Props {
 
 defineProps<Props>();
 const router = useRouter();
-const hasSession = ref(false);
+const userStore = useUserStore();
 const clicked = ref(false);
 
-const validUser = ref(false);
-
 onMounted(async () => {
-  clicked.value = false;
-  try {
-    hasSession.value = await AuthService.getIsCurrentUser();
-  } catch {
-    hasSession.value = false;
-  }
-  try {
-    const user = await SecurityService.getUser(true);
-    validUser.value = isObjectHasKeys(user, ["id"]);
-  } catch {
-    validUser.value = false;
-  }
-  if (!hasSession.value || validUser.value) await router.push("/directory");
+  // The app looks the user up before showing any page, so without a refused session there is nothing to report
+  if (userStore.isLoggedIn || !AuthService.hasRejectedSession()) await router.push("/directory");
 });
 
 async function logout() {

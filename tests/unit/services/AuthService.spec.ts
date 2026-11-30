@@ -110,6 +110,19 @@ describe("login", () => {
     expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: "/editor/abc" } });
   });
 
+  it.each(["/401", "/401/", "/401/ADMIN", "/unauthorised"])("goes home rather than back to the access problem page %s", async route => {
+    const { default: AuthService } = await loadAuthService();
+    window.history.replaceState({}, "", "/#" + route);
+    await AuthService.login();
+    expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: "/" } });
+  });
+
+  it("still returns to pages that merely look similar", async () => {
+    const { default: AuthService } = await loadAuthService();
+    await AuthService.login("/4012");
+    expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: "/4012" } });
+  });
+
   it("refuses to start when the client id is not configured", async () => {
     const { default: AuthService } = await loadAuthService(NOT_CONFIGURED);
     await expect(AuthService.login()).rejects.toThrow("Sign-in is not configured");
@@ -178,6 +191,22 @@ describe("logout", () => {
     manager.signoutRedirect.mockRejectedValue(new Error("No end session endpoint"));
     await AuthService.logout();
     expect(manager.removeUser).toHaveBeenCalled();
+  });
+});
+
+describe("rejectSession", () => {
+  it("removes the session but can still sign its user out of Casdoor", async () => {
+    const { default: AuthService } = await loadAuthService();
+    manager.getUser.mockResolvedValue({ id_token: "refused" });
+    expect(AuthService.hasRejectedSession()).toBe(false);
+
+    await AuthService.rejectSession();
+
+    expect(manager.removeUser).toHaveBeenCalled();
+    expect(AuthService.hasRejectedSession()).toBe(true);
+    expect(Object.values({ ...window.sessionStorage })).not.toContain("refused");
+    await AuthService.logout();
+    expect(manager.signoutRedirect).toHaveBeenCalledWith({ id_token_hint: "refused" });
   });
 });
 

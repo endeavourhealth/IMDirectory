@@ -105,12 +105,17 @@ watch(darkMode, async (newValue, oldValue) => {
 });
 
 onMounted(async () => {
+  let userRejected = false;
   if (!currentUser.value) {
     try {
       const user = await SecurityService.getUser(true);
       if (user) userStore.updateCurrentUser(user);
     } catch (e: any) {
-      if (e.response.status === 500) {
+      if (e.response?.status === 401) {
+        // the token is valid but its user is not allowed here
+        userRejected = true;
+        await AuthService.rejectSession();
+      } else if (e.response?.status === 500) {
         await AuthService.logout();
         await AuthService.login();
       }
@@ -131,9 +136,10 @@ onMounted(async () => {
     // Show why signing in failed rather than sending the user round the loop again
     sharedStore.updateError(signinError);
     await router.push({ name: "VueError" });
-  } else {
+  } else if (!userRejected) {
     await AuthService.login();
   }
+  if (userRejected) await router.push({ name: "UserUnauthorised" });
   dialogStore.register(dialog);
   loadingStore.updateViewsLoading(false);
   finishedOnMounted.value = true;

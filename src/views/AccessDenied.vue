@@ -15,12 +15,16 @@
     <div class="button-container">
       <Button label="Back" @click="goBack" icon="fa-solid fa-arrow-left" />
       <Button label="Home" @click="goHome" icon="fa-solid fa-home" />
+      <Button v-if="showLogin" data-testid="access-denied-login" label="Login" @click="login" icon="fa-solid fa-arrow-right-to-bracket" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import { onMounted, ref } from "vue";
+import { useUserStore } from "@endeavour/vue-library/stores";
+import { AuthService } from "@/services";
 
 interface Props {
   requiredAccess?: string;
@@ -29,9 +33,20 @@ interface Props {
 
 defineProps<Props>();
 const router = useRouter();
+const userStore = useUserStore();
+const showLogin = ref(false);
+
+onMounted(async () => {
+  // the session can be lost while the app still holds the user, so both are checked
+  showLogin.value = !userStore.isLoggedIn || !(await AuthService.getIsCurrentUser());
+});
 
 function goBack() {
   router.go(-2);
+}
+
+async function login() {
+  await AuthService.login();
 }
 
 async function goHome() {
