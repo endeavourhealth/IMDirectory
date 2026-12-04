@@ -105,23 +105,25 @@ watch(darkMode, async (newValue, oldValue) => {
 });
 
 onMounted(async () => {
+  let accountRejected = false;
   if (!currentUser.value) {
     try {
       const user = await SecurityService.getUser(true);
       if (user) userStore.updateCurrentUser(user);
     } catch (e: any) {
-      if (e.response.status === 500) {
-        await AuthService.logout();
-        await AuthService.login();
-      }
-      console.log("No user session found");
+      // 401: IMAPI accepted the token but not the account (e.g. one from another Casdoor organisation). No token is a 403.
+      if (e?.response?.status === 401) accountRejected = true;
+      else console.log("No user session found");
     }
   }
 
   loadingStore.updateViewsLoading(true);
 
   const signinError = AuthService.consumeSigninError();
-  if (isPublicMode.value || isLoggedIn.value) {
+  if (accountRejected) {
+    // Signing in again would reuse the same Casdoor session and land back here, so offer to log out instead
+    await router.push({ name: "UserUnauthorised" });
+  } else if (isPublicMode.value || isLoggedIn.value) {
     userStore.getAllFromUserDatabase();
     await setThemeOptions();
     if (currentFontSize.value) await changeFontSize(currentFontSize.value);
