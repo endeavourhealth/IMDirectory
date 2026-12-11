@@ -19,8 +19,7 @@ async function getNodeByText(text) {
 step("Expand tree node <text>", async text => {
   const node = await getNodeByText(text);
   await node.locator("button").click();
-  await node.locator("ul").waitFor();
-  await pw.page.waitForLoadState("networkidle");
+  await node.locator("ul").waitFor({ state: "visible" });
 });
 
 step("Tree contains <text>", async text => {
@@ -53,7 +52,6 @@ step("Scroll <text> into view", async text => {
   await node.evaluate(el => {
     el.scrollIntoView({ block: "center", behavior: "smooth" });
   });
-  await pw.page.waitForLoadState("networkidle");
 });
 
 step("Load more children of <text>", async text => {
@@ -65,13 +63,11 @@ step("Load more children of <text>", async text => {
     .locator("ul li")
     .nth(count + 1)
     .waitFor();
-  await pw.page.waitForLoadState("networkidle");
 });
 
 step("Click tree node <text>", async text => {
   const node = await getNodeByText(text);
   await node.click();
-  await pw.page.waitForLoadState("networkidle");
 });
 
 step("Scroll up tree", async () => {
@@ -79,7 +75,6 @@ step("Scroll up tree", async () => {
   await treeContainer.evaluate(el => {
     el.scrollIntoView({ block: "center", behavior: "smooth" });
   });
-  await pw.page.waitForLoadState("networkidle");
 });
 
 step("<text> has at least <num> children", async (text, num) => {

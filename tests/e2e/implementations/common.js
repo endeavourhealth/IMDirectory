@@ -52,7 +52,7 @@ step("Open IMDirectory", async () => {
   const password = process.env.TEST_PASSWORD || "testpass";
 
   await pw.page.fill('input[placeholder="username, Email or phone"]', username);
-  await pw.page.fill('input[placeholder="Password"]', password);
+  await pw.page.fill("#password", password);
   await pw.page.click("button >> text=Sign In");
 
   await pw.page.waitForSelector("#topbar");
@@ -85,24 +85,19 @@ step("Click logo to return to homepage", async () => {
 });
 
 step("Click shortcut <text> and switch tabs", async text => {
-  await pw.page.waitForSelector("#shortcuts-container");
-  const pagePromise = pw.context.waitForEvent("page");
-  await pw.page.locator(".shortcut-container").filter({ hasText: text }).click();
-  // Switch to new tab!
-  pw.page = await pagePromise;
-  await pw.page.waitForLoadState("networkidle");
+  const shortcut = await pw.page.locator("#shortcuts-container .shortcut-container").filter({ hasText: text });
+  const [newPage] = await Promise.all([pw.context.waitForEvent("page"), shortcut.click()]);
+  await newPage.waitForLoadState("domcontentloaded");
+  pw.page = newPage;
 });
 
 step("Click shortcut <text>", async text => {
   await pw.page.waitForSelector("#shortcuts-container");
-  await pw.page.locator(".shortcut-container").filter({ hasText: text }).click();
-  await pw.page.waitForLoadState("networkidle");
+  await pw.page.locator("#shortcuts-container .shortcut-container").filter({ hasText: text }).click();
 });
 
 step("Click <text> button", async text => {
-  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  await pw.page.getByRole("button", { name: new RegExp(`^${escaped}$`) }).click();
-  await pw.page.waitForLoadState("networkidle");
+  await pw.page.getByRole("button", { name: text, exact: true }).click();
 });
 
 step("Type <text> into <input>", async (text, input) => {
@@ -110,23 +105,25 @@ step("Type <text> into <input>", async (text, input) => {
 });
 
 step("Search for <text>", async text => {
-  await pw.page.waitForSelector('[data-testid="search-input"]');
-  const txt = await pw.page.inputValue('[data-testid="search-input"]');
-  if (txt === text) {
-    pw.page.click('button >> text="Search"');
-  } else {
-    await pw.page.fill('[data-testid="search-input"]', text);
-  }
-  await pw.page.waitForLoadState("networkidle");
-  await pw.page.waitForSelector("#search-results-main-container >> tr");
+  const searchInput = pw.page.getByTestId("search-input");
+  const searchButton = pw.page.getByRole("button", {
+    name: "Search",
+    exact: true
+  });
+
+  await searchInput.fill(text);
+
+  await searchButton.click();
+
+  await pw.page.locator("#search-results-main-container tr").first().waitFor({ state: "visible" });
 });
 
 step("Select <text> result", async text => {
-  const node = pw.page.locator("#search-results-main-container >> tr").filter({ hasText: text }).first();
-  await node.waitFor({ state: "visible" });
-  await node.click();
-  await pw.page.waitForSelector(".back-to-search", { state: "visible" });
-  await pw.page.waitForLoadState("networkidle");
+  const result = pw.page.locator("#search-results-main-container tr").filter({ hasText: text }).first();
+
+  await result.click();
+
+  await pw.page.locator(".back-to-search").waitFor({ state: "visible" });
 });
 
 step("Click dialog confirm", async () => {
