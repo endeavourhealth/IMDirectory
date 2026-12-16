@@ -1,10 +1,7 @@
-import { isObjectHasKeys, useUserStore } from "@endeavour/vue-library";
-
 import axios, { AxiosError, AxiosRequestHeaders, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-
+import { isObjectHasKeys, useUserStore } from "@endeavour/vue-library";
 import router from "@/router";
 import { useSharedStore } from "@/stores/sharedStore";
-
 import AuthService from "./AuthService";
 import Env from "./Env";
 import { showError } from "./toast";
@@ -66,14 +63,21 @@ async function denyAccess(error: AxiosError) {
   await router.push({ name: "AccessDenied" });
 }
 
+async function isAccountRejected(): Promise<boolean> {
+  return !useUserStore().isLoggedIn && (await AuthService.getIsCurrentUser());
+}
+
 async function handle401(error: AxiosError) {
-  await denyAccess(error);
+  if (await isAccountRejected()) await router.push({ name: "UserUnauthorised" });
+  else await denyAccess(error);
 }
 
 async function handle403(error: any) {
-  const userStore = useUserStore();
-  if (userStore.isLoggedIn) {
+  const hasSession = await AuthService.getIsCurrentUser();
+  if (hasSession && useUserStore().isLoggedIn) {
     await denyAccess(error);
+  } else if (hasSession) {
+    await router.push({ name: "UserUnauthorised" });
   } else {
     if (error.response?.data) {
       showError("Access denied", error.response.data.debugMessage);

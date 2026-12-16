@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import api from "@/services/api";
 
-const { push, showError, login, userStore } = vi.hoisted(() => ({
+const { push, showError, login, getIsCurrentUser, userStore } = vi.hoisted(() => ({
   push: vi.fn(),
   showError: vi.fn(),
   login: vi.fn(),
+  getIsCurrentUser: vi.fn(),
   userStore: { isLoggedIn: true, includeUserGraph: false }
 }));
 
 vi.mock("@/router", () => ({ default: { push, currentRoute: { value: { path: "/" } } } }));
 vi.mock("@/services/toast", () => ({ showError }));
-vi.mock("@/services/AuthService", () => ({ default: { login, getAccessToken: vi.fn() } }));
+vi.mock("@/services/AuthService", () => ({ default: { login, getIsCurrentUser, getAccessToken: vi.fn() } }));
 vi.mock("@endeavour/vue-library", async importOriginal => ({ ...(await importOriginal<object>()), useUserStore: () => userStore }));
-
-import api from "@/services/api";
 
 /** Runs an error through the response interceptor the way axios would. */
 async function respondWith(error: object) {
@@ -21,12 +21,17 @@ async function respondWith(error: object) {
   return await handler(error);
 }
 
-const error = (status: number, extra: object = {}) => ({ response: { status, data: {} }, config: { url: "https://im/api/entity/protected/partial" }, ...extra });
+const error = (status: number, extra: object = {}) => ({
+  response: { status, data: {} },
+  config: { url: "https://im/api/entity/protected/partial" },
+  ...extra
+});
 
 describe("api error handling", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     userStore.isLoggedIn = true;
+    getIsCurrentUser.mockResolvedValue(true);
   });
 
   it.each([401, 403])("a %i for a signed-in user says which resource is off limits and shows access denied", async status => {
@@ -37,6 +42,7 @@ describe("api error handling", () => {
 
   it("a 403 for someone not signed in asks them to sign in", async () => {
     userStore.isLoggedIn = false;
+    getIsCurrentUser.mockResolvedValue(false);
     await respondWith(error(403, { response: { status: 403 } }));
     expect(showError).toHaveBeenCalledWith("Access denied", "Login required for partial.");
     expect(login).toHaveBeenCalled();
