@@ -51,8 +51,8 @@ step("Open IMDirectory", async () => {
   const username = process.env.TEST_USERNAME || "testuser";
   const password = process.env.TEST_PASSWORD || "testpass";
 
-  await pw.page.fill('input[placeholder="username, Email or phone"]', username);
-  await pw.page.fill('input[placeholder="Password"]', password);
+  await pw.page.fill('input[id="username"]', username);
+  await pw.page.fill('input[id="password"]', password);
   await pw.page.click("button >> text=Sign In");
 
   await pw.page.waitForSelector("#topbar");
