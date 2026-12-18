@@ -5,7 +5,7 @@ import { Router } from "vue-router";
 
 import { AuthService } from "@/services";
 
-export async function directToLogin(router: Router) {
+export async function directToLogin(router: Router, returnTo?: string) {
   const dialogStore = useDialogStore();
   console.log("directToLogin");
   await dialogStore
@@ -13,16 +13,16 @@ export async function directToLogin(router: Router) {
       props: { modal: true, style: { width: "30vw" }, closable: false },
       data: {
         icon: "fa-regular fa-circle-exclamation",
-        title: "Please Login to continue",
+        title: "Please sign in to continue",
         cancelButtonText: "Cancel",
-        confirmButtonText: "Login",
+        confirmButtonText: "Sign in",
         reverseButtons: true
       }
     })
     .then(async (result: any) => {
       if (result?.confirm) {
         console.log("redirecting to login");
-        await AuthService.login();
+        await AuthService.login(returnTo);
       } else {
         console.log("redirecting to landing page");
         await router.push("/directory");

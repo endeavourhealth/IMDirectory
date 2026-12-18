@@ -1,5 +1,5 @@
 <template>
-  <Button v-tooltip="'Save custom set'" icon="fa-solid fa-floppy-disk" severity="info" @click="showSaveCustomSetDialog = true" />
+  <Button v-tooltip="'Save custom set'" icon="fa-solid fa-floppy-disk" severity="secondary" outlined @click="showSaveCustomSetDialog = true" />
   <Dialog v-model:visible="showSaveCustomSetDialog" :style="{ minWidth: '25vw', maxWidth: '50vw' }" header="Save custom set" modal>
     <form class="save-set-form flex flex-col gap-2" @submit="onSubmit">
       <div id="save-set-full-iri" class="flex flex-col gap-2">

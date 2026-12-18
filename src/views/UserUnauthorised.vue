@@ -1,13 +1,13 @@
 <template>
   <div id="access-denied-container">
-    <IMFontAwesomeIcon icon="fa-solid fa-ban" class="error-icon" size="10x" />
+    <IMFontAwesomeIcon icon="fa-solid fa-ban" class="error-icon" size="5x" />
     <h1 class="error-code">Account Unauthorised</h1>
     <p class="error-text">
       <span>The current user account is not authorised for this application.</span> <br />
-      <span>Please logout below and login with an authorised account.</span>
+      <span>Sign out below, then sign in with an authorised account.</span>
     </p>
     <div class="button-container">
-      <Button label="Logout" :loading="clicked" :disabled="!hasSession || clicked" @click="logout()" icon="fa-solid fa-fw fa-arrow-right-from-bracket" />
+      <Button label="Sign out" :loading="clicked" :disabled="!hasSession || clicked" @click="logout()" icon="fa-solid fa-fw fa-arrow-right-from-bracket" />
     </div>
   </div>
 </template>
@@ -70,7 +70,7 @@ async function logout() {
 
 .error-code {
   color: var(--p-text-color);
-  font-size: 3rem;
+  font-size: 1.75rem;
   margin: 1.5rem 0 0.5rem 0;
 }
 

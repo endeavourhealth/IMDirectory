@@ -38,6 +38,8 @@
       <div class="add-group">
         <Button
           class="add-button"
+          severity="secondary"
+          outlined
           data-testid="add-refinement-button"
           icon="fa-solid fa-plus"
           label="Add attribute"
@@ -82,7 +84,7 @@
           :options="ConstraintOperatorOptions"
           option-label="label"
           option-value="value"
-          style="width: 4.5rem; min-height: 2.3rem"
+          style="width: 4.5rem"
           @change="updatePropertyConstraint"
         >
           <template #value="slotProps">
@@ -106,8 +108,6 @@
         />
 
         <Button v-if="where.invalid" v-tooltip="'Value is invalid for property'" icon="fa-solid fa-exclamation" severity="danger" />
-        <Button class="delete-button" icon="fa-solid fa-trash" @click.stop="deleteProperty" />
-
         <ProgressSpinner v-if="loadingProperty" class="loading-icon" stroke-width="8" />
         <Select v-model="inNotIn" :options="operatorOptions" style="width: 5rem" />
       </div>
@@ -124,6 +124,7 @@
         />
       </div>
     </div>
+    <Button v-tooltip="'Delete attribute'" class="delete-button" icon="fa-solid fa-trash" severity="danger" text @click.stop="deleteProperty" />
   </div>
 </template>
 
@@ -308,25 +309,6 @@ async function updateProperty(property: SearchResultSummary | undefined) {
 </script>
 
 <style scoped>
-.add-button,
-.delete-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus {
-  background-color: #a5d6a7;
-}
-.delete-button:hover,
-.delete-button:focus {
-  background-color: red;
-}
-
 .refinement-container {
   padding: 0;
   margin: 0.5rem;
@@ -355,9 +337,9 @@ async function updateProperty(property: SearchResultSummary | undefined) {
   flex: 1 1 0;
   min-width: 0;
   padding: 0.5rem;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: 5px;
-  background-color: #488bc210;
+  background-color: var(--builder-bg);
   margin: 0.5rem;
   font-size: 1rem;
 }
@@ -366,6 +348,9 @@ async function updateProperty(property: SearchResultSummary | undefined) {
 }
 .value-column {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .loading-icon {
@@ -379,7 +364,8 @@ async function updateProperty(property: SearchResultSummary | undefined) {
   flex-flow: row nowrap;
   display: flex;
   overflow: auto;
-  align-items: first baseline;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .group-checkbox {

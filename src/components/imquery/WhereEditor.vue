@@ -99,9 +99,9 @@
                     </div>
 
                     <span v-if="section.key === 'main' && match.orderBy && !match.then">
-                      <Button class="add-button" data-testid="add-test-button" label="Add further test on the results" @click="addTest" />
+                      <Button class="add-button" severity="secondary" outlined size="small" data-testid="add-test-button" label="Add further test on the results" @click="addTest" />
                     </span>
-                    <Button class="add-button" data-testid="add-test-button" label="Add related feature" @click="emit('addLinked')" />
+                    <Button class="add-button" severity="secondary" outlined size="small" data-testid="add-test-button" label="Add related feature" @click="emit('addLinked')" />
                   </div>
                   <div v-if="section.data">
                     <span class="keep-as-reference">Keep as reference</span>
@@ -337,19 +337,6 @@ function updateOrderable(value: any) {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
-}
-.add-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus {
-  background-color: #a5d6a7;
 }
 .keep-as-reference {
   padding-right: 1rem;

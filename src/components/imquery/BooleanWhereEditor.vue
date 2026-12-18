@@ -84,7 +84,7 @@
 
       <div class="mt-auto ml-auto flex flex-row items-end">
         <Button v-if="updated" data-testid="cancel-edit-feature-button" label="Revert" text @click="revert" />
-        <Button class="delete-button" icon="fa-solid fa-trash" @click.stop="deleteProperty" />
+        <Button class="delete-button" severity="danger" text size="small" icon="fa-solid fa-trash" @click.stop="deleteProperty" />
       </div>
     </div>
   </div>
@@ -209,24 +209,11 @@ function revert() {
 </script>
 
 <style scoped>
-.delete-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.delete-button:hover,
-.delete-button:focus {
-  background-color: red;
-}
 .property-container {
   display: flex;
   flex-flow: column nowrap;
   flex: 1;
-  border: 0.5px solid #999999;
+  border: 0.5px solid var(--builder-border);
 }
 
 .property-container-invalid {
@@ -239,28 +226,21 @@ function revert() {
   display: flex;
   flex-flow: row;
   flex: 1;
-  border: 1px solid #999999;
+  border: 1px solid var(--builder-border);
 }
 
 .property-label {
-  background: #e0f7fa;
+  background: var(--builder-active);
 }
-.delete-button {
-  height: 100%;
-  width: 2%;
-  display: flex;
-  align-items: center;
-}
-
 .nested-where {
   box-sizing: border-box;
   min-width: 0;
   padding: 0.5rem;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: 5px;
   margin: 0.5rem;
   font-size: 1rem;
-  background-color: #488bc210;
+  background-color: var(--builder-bg);
 }
 
 .group-checkbox {

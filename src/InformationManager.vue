@@ -7,7 +7,6 @@
     <CookiesConsent />
     <SnomedConsent />
     <div id="main-container">
-      <DevBanner v-if="isDevMode && showDevBanner && finishedOnMounted" />
       <ReleaseBannerBar v-if="!viewsLoading && showReleaseBanner && finishedOnMounted" :latestRelease="latestRelease" />
       <div v-if="viewsLoading || !finishedOnMounted" class="loading-container flex flex-row items-center justify-center">
         <ProgressSpinner />
@@ -15,7 +14,6 @@
       <div v-else id="router-main" class="flex h-full w-full overflow-auto">
         <router-view />
       </div>
-      <FooterBar v-if="finishedOnMounted" />
     </div>
   </div>
 </template>
@@ -36,15 +34,15 @@ import { useToast } from "primevue/usetoast";
 import semver from "semver";
 import { useRouter } from "vue-router";
 
-import { AuthService, Env, GithubService, SecurityService } from "@/services";
+import { AuthService, Env, GithubService } from "@/services";
 import { useFilterStore } from "@/stores/filterStore";
 import { useSharedStore } from "@/stores/sharedStore";
 
 import CookiesConsent from "./components/app/CookiesConsent.vue";
-import DevBanner from "./components/app/DevBanner.vue";
-import FooterBar from "./components/app/FooterBar.vue";
 import ReleaseBannerBar from "./components/app/ReleaseBannerBar.vue";
 import SnomedConsent from "./components/app/SnomedConsent.vue";
+import { directToLogin } from "./router/methods/intercepts";
+import { loadUser, takeDeferredSignIn } from "./router/methods/loadUser";
 import { setModes } from "./router/methods/setModes";
 import { setToastInstance } from "./services/toast";
 import { useLoadingStore } from "./stores/loadingStore";
@@ -67,19 +65,15 @@ const filterStore = useFilterStore();
 const finishedOnMounted = ref(false);
 
 const { changeFontSize } = useChangeFontSize();
-const { changePreset, changePrimaryColor, changeSurfaceColor, changeDarkMode } = useChangeThemeOptions();
+const { changePrimaryColor, changeDarkMode } = useChangeThemeOptions();
 
 const showReleaseNotes: ComputedRef<boolean> = computed(() => sharedStore.showReleaseNotes);
 const showReleaseBanner: ComputedRef<boolean> = computed(() => sharedStore.showReleaseBanner);
-const showDevBanner: ComputedRef<boolean> = computed(() => sharedStore.showDevBanner);
 const isPublicMode: ComputedRef<boolean | undefined> = computed(() => sharedStore.isPublicMode);
-const isDevMode: ComputedRef<boolean | undefined> = computed(() => sharedStore.isDevMode);
 const isLoggedIn = computed(() => userStore.isLoggedIn);
 const currentUser = computed(() => userStore.currentUser);
 const currentFontSize = computed(() => userStore.currentFontSize);
-const currentPreset = computed(() => userStore.currentPreset);
 const currentPrimaryColor = computed(() => userStore.currentPrimaryColor);
-const currentSurfaceColor = computed(() => userStore.currentSurfaceColor);
 const darkMode = computed(() => userStore.darkMode);
 const viewsLoading = computed(() => loadingStore.viewsLoading);
 
@@ -88,38 +82,23 @@ await setThemeOptions();
 
 const latestRelease: Ref<GithubRelease | undefined> = ref();
 
-watch(currentPreset, async (newValue, oldValue) => {
-  if (newValue && newValue !== oldValue) await changePreset(newValue);
-});
 watch(currentFontSize, async (newValue, oldValue) => {
   if (newValue && newValue !== oldValue) await changeFontSize(newValue);
 });
 watch(currentPrimaryColor, async (newValue, oldValue) => {
   if (newValue && newValue !== oldValue) await changePrimaryColor(newValue);
 });
-watch(currentSurfaceColor, async (newValue, oldValue) => {
-  if (newValue && newValue !== oldValue) await changeSurfaceColor(newValue);
-});
 watch(darkMode, async (newValue, oldValue) => {
   if (newValue !== oldValue) await changeDarkMode(newValue);
 });
 
 onMounted(async () => {
-  let accountRejected = false;
-  if (!currentUser.value) {
-    try {
-      const user = await SecurityService.getUser(true);
-      if (user) userStore.updateCurrentUser(user);
-    } catch (e: any) {
-      // 401: IMAPI accepted the token but not the account (e.g. one from another Casdoor organisation). No token is a 403.
-      if (e?.response?.status === 401) accountRejected = true;
-      else console.log("No user session found");
-    }
-  }
+  const { accountRejected } = await loadUser();
 
   loadingStore.updateViewsLoading(true);
 
   const signinError = AuthService.consumeSigninError();
+  const deferredSignIn = takeDeferredSignIn();
   if (accountRejected) {
     // Signing in again would reuse the same Casdoor session and land back here, so offer to log out instead
     await router.push({ name: "UserUnauthorised" });
@@ -134,17 +113,16 @@ onMounted(async () => {
     sharedStore.updateError(signinError);
     await router.push({ name: "VueError" });
   } else {
-    await AuthService.login();
+    await AuthService.login(deferredSignIn);
   }
   dialogStore.register(dialog);
   loadingStore.updateViewsLoading(false);
   finishedOnMounted.value = true;
+  if (deferredSignIn && !isLoggedIn.value && !signinError && !accountRejected) await directToLogin(router, deferredSignIn);
 });
 
 async function setThemeOptions() {
-  if (currentPreset.value) await changePreset(currentPreset.value);
   if (currentPrimaryColor.value) await changePrimaryColor(currentPrimaryColor.value);
-  if (currentSurfaceColor.value) await changeSurfaceColor(currentSurfaceColor.value);
   if (darkMode.value) await changeDarkMode(darkMode.value);
 }
 
@@ -198,7 +176,6 @@ function setupExternalErrorHandler() {
 @use "assets/layout/sass/_main.scss";
 @import "primeicons/primeicons.css";
 @import "assets/layout/flags/flags.css";
-@import "assets/tailwind.css";
 @import "assets/primevueOverrides.css";
 
 .swal2-container {

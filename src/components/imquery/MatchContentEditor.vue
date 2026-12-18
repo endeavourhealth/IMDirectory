@@ -182,7 +182,7 @@ function onAddFunctionProperty(args: { property: string; value: any }) {
 }
 
 .filter-editor {
-  height: 60vh;
+  min-height: 20rem;
   display: flex;
   flex-flow: column;
   gap: 1rem;

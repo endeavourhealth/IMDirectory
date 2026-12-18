@@ -26,7 +26,7 @@
           </div>
           <div class="edit-button">
             <Button
-              class="add-button"
+              class="add-button" severity="secondary" outlined size="small"
               data-testid="edit-clause-button"
               icon="fa-solid fa-pen-to-square"
               label="Edit clause"
@@ -35,7 +35,7 @@
             />
           </div>
           <div>
-            <Button class="delete-button" icon="fa-solid fa-trash" @click.stop="deleteMatch" />
+            <Button class="delete-button" severity="danger" text size="small" icon="fa-solid fa-trash" @click.stop="deleteMatch" />
           </div>
         </div>
       </div>
@@ -67,10 +67,11 @@
 
         <Button
           v-tooltip="notExistsLabel"
-          :class="match.notExists ? 'text-red-500' : 'text-green-500'"
+          :severity="match.notExists ? 'danger' : 'success'"
           :icon="match.notExists ? 'pi pi-times' : 'pi pi-check'"
-          :label="match.notExists ? 'Excluded' : 'included'"
-          class="p-button-text p-button-rounded"
+          :label="match.notExists ? 'Excluded' : 'Included'"
+          size="small"
+          text
           @click="toggleNotExists"
         />
       </div>
@@ -97,7 +98,7 @@
       </div>
       <div>
         <Button
-          class="add-button"
+          class="add-button" severity="secondary" outlined size="small"
           data-testid="add-clause-button"
           icon="fa-solid fa-plus"
           label="Add filter clause"
@@ -136,7 +137,7 @@
         </div>
         <div class="edit-button">
           <Button
-            class="add-button"
+            class="add-button" severity="secondary" outlined size="small"
             data-testid="edit-clause-button"
             icon="fa-solid fa-pen-to-square"
             label="Edit clause"
@@ -145,7 +146,7 @@
           />
         </div>
         <div>
-          <Button class="delete-button" icon="fa-solid fa-trash" @click.stop="deleteMatch" />
+          <Button class="delete-button" severity="danger" text size="small" icon="fa-solid fa-trash" @click.stop="deleteMatch" />
         </div>
       </div>
       <div v-if="parentOperator === Bool.rule">
@@ -153,7 +154,7 @@
       </div>
     </div>
     <div v-if="rootBool && !boolGroup">
-      <Button class="add-button" data-testid="add-clause-button" icon="fa-solid fa-plus" label="Add filter clause" type="button" @click="menu.toggle($event)" />
+      <Button class="add-button" severity="secondary" outlined size="small" data-testid="add-clause-button" icon="fa-solid fa-plus" label="Add filter clause" type="button" @click="menu.toggle($event)" />
       <Menu ref="menu" :model="addItems" popup />
     </div>
   </template>
@@ -363,60 +364,40 @@ function mouseout(event: any) {
 }
 
 .and {
-  color: #707824;
+  color: var(--p-primary-color);
   font-style: italic;
   padding-right: 0.3rem;
 }
 
 .with {
-  color: #707824;
+  color: var(--p-primary-color);
   font-style: italic;
   padding-right: 0.3rem;
 }
-.add-button,
-.delete-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus {
-  background-color: #a5d6a7;
-}
-.delete-button:hover,
-.delete-button:focus {
-  background-color: red;
-}
-
-button:active {
-  background-color: #d6d6d6;
-}
-
 .match-container {
   box-sizing: border-box;
   min-width: 0;
   padding: 0.5rem;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: 5px;
-  background-color: #fafafa;
+  border-left: 3px solid var(--builder-active);
   margin: 0.5rem;
   font-size: 1rem;
 }
 .match-clause-outer {
   display: flex;
   flex-direction: column;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
+  border-radius: 5px;
   margin: 0.5rem;
-  padding-left: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background-color: var(--builder-bg);
 }
 .match-clause-inner {
   display: flex;
   align-items: center;
   flex-direction: row;
+  gap: 0.25rem;
 }
 
 .match-display {
@@ -425,18 +406,6 @@ button:active {
   flex: 1 1 auto;
 }
 
-.edit-button {
-  height: 100%;
-  width: 8%;
-  display: flex;
-  align-items: center;
-}
-.delete-button {
-  height: 100%;
-  width: 2%;
-  display: flex;
-  align-items: center;
-}
 
 ::v-deep(.operator-selector .p-select-label) {
   font-size: 0.85rem;

@@ -4,157 +4,141 @@
       <h2 v-if="shape.showTitle" class="title">{{ shape.name }}</h2>
       <h2 v-if="showRequired && shape.showTitle" class="required">*</h2>
     </div>
-    <div :class="invalid && showValidation ? 'error-message-container-highlight' : ''" class="error-message-container">
-      <div
-        :class="[hover ? 'children-container-hover' : 'children-container', invalid && showValidation ? 'error-message-container-highlight' : '']"
-        class="error-message-container"
-        @mouseout="mouseout"
-        @mouseover="mouseover($event, true)"
-      >
-        <table data-testid="property-builder">
-          <tbody>
-            <template v-for="(row, index) in dmProperties" v-bind:key="index">
-              <tr class="property" @mouseout="mouseout" @mouseover="mouseover($event, row)">
-                <td :class="[hover === row ? 'table-row-hover' : 'table-row']" class="td-50">
-                  <AutocompleteSearchBar
-                    v-model:selected="row.path"
-                    :class="row.error === 'Property must have a path' && invalid && showValidation ? 'error-message-container-highlight' : ''"
-                    :imQuery="pSuggestions"
-                    :root-entities="['http://endhealth.info/im#Properties']"
-                    :search-placeholder="'Select property'"
-                    class="search-bar"
-                    data-testid="property-autocomplete"
-                  />
-                  <div v-if="invalid && showValidation && row.error" class="error-message-text">{{ row.error }}</div>
-                </td>
-                <td :class="[hover === row ? 'table-row-hover' : 'table-row']" class="td-50">
-                  <div class="flex items-center gap-2">
-                    <span>range type</span>
-                    <Select
-                      style="width: 10rem; min-height: 2.3rem"
-                      v-model="rangeType"
-                      :options="propertyRangeTypes"
-                      option-label="label"
-                      option-value="value"
-                      @change="updateRangeType"
-                    >
-                      <template #value="slotProps">
-                        <div v-if="slotProps.value" class="flex items-center">
-                          <div>{{ rangeType }}</div>
-                        </div>
-                      </template>
-                      <template #option="slotProps">
-                        <div class="flex items-center" v-tooltip="slotProps.option.tooltip" style="min-height: 1rem">
-                          <div>{{ slotProps.option.label }}</div>
-                        </div>
-                      </template>
-                    </Select>
-                  </div>
-                  <AutocompleteSearchBar
-                    v-model:selected="row.range"
-                    :class="row.error === 'Property must have a range' && invalid && showValidation ? 'error-message-container-highlight' : ''"
-                    :imQuery="rSuggestions"
-                    :search-placeholder="'Select range'"
-                    data-testid="range-autocomplete"
-                  />
-                  <div v-if="invalid && showValidation && row.error" class="error-message-text opacity-0">{{ row.error }}</div>
-                </td>
-                <td :class="[hover === row ? 'table-row-hover' : 'table-row']" class="row-buttons">
-                  <span>
-                    <ToggleButton
-                      v-model="row.required"
-                      class="toggle-button"
-                      offIcon="fa-solid fa-xmark"
-                      offLabel="Required"
-                      onIcon="fa-solid fa-check"
-                      onLabel="Required"
-                    />
-                    <ToggleButton
-                      v-model="row.unique"
-                      class="toggle-button"
-                      offIcon="fa-solid fa-xmark"
-                      offLabel="Unique"
-                      onIcon="fa-solid fa-check"
-                      onLabel="Unique"
-                    />
-                    <Button
-                      :disabled="index == 0 || dmProperties[index - 1].inherited != undefined"
-                      class="p-button-rounded p-button-text"
-                      icon="fa-solid fa-chevron-up"
-                      @click="moveUp(index)"
-                    />
-                    <Button
-                      :disabled="index == dmProperties.length - 1"
-                      class="p-button-rounded p-button-text"
-                      icon="fa-solid fa-chevron-down"
-                      @click="moveDown(index)"
-                    />
-                    <Button
-                      class="p-button-danger"
-                      icon="fa-solid fa-trash"
-                      severity="danger"
-                      @click="deleteProperty(index)"
-                      data-testid="delete-property-button"
-                    />
-                  </span>
-                </td>
-              </tr>
-            </template>
-            <tr class="button-group">
-              <Button
-                :class="!hover && 'hover-button'"
-                :outlined="!hover"
-                :severity="hover ? 'success' : 'secondary'"
-                class="builder-button"
-                icon="fa-solid fa-plus"
-                label="Add property"
-                @click="addProperty"
-                data-testid="add-property-button"
-              />
-              <Button
-                :class="!hover && 'hover-button'"
-                :outlined="!hover"
-                :severity="hover ? 'primary' : 'secondary'"
-                class="builder-button"
-                icon="fa-solid fa-pencil"
-                label="Create new"
-                @click="directService.create()"
-                data-testid="create-new-property-button"
-              />
-            </tr>
-            <template v-for="(row, index) in dmPropertiesInherited" v-bind:key="index">
-              <tr class="property" @mouseout="mouseout" @mouseover="mouseover($event, row)">
-                <td :class="[hover === row ? 'table-row-hover' : 'table-row']" class="td-50">
-                  <AutocompleteSearchBar
-                    v-model:selected="row.path"
-                    :disabled="true"
-                    :imQuery="pSuggestions"
-                    :root-entities="['http://endhealth.info/im#Properties']"
-                    class="search-bar"
-                    data-testid="property-path-search"
-                  />
-                  <div v-if="invalid && showValidation && row.error" class="error-message-text">{{ row.error }}</div>
-                </td>
-                <td :class="[hover === row ? 'table-row-hover' : 'table-row']" class="td-50">
-                  <AutocompleteSearchBar v-model:selected="row.range" :disabled="true" data-testid="property-range-search" />
-                </td>
-                <td :class="[hover === row ? 'table-row-hover' : 'table-row']" class="td-nw items-center">
-                  <tag
-                    v-if="row.inherited && row.inherited.length > 0"
-                    @click="directService.view(row.inherited[0].iri)"
-                    severity="info"
-                    v-tooltip.top="getInheritedTooltipName(row.inherited)"
-                    class="cursor-pointer align-middle"
-                    ><span>(Inherited <IMFontAwesomeIcon icon="fa-duotone fa-arrow-up-right-from-square" /> )</span></tag
+    <div class="property-panel" :class="invalid && showValidation && 'property-panel-invalid'">
+      <table data-testid="property-builder">
+        <thead>
+          <tr>
+            <th class="col-path">Property</th>
+            <th class="col-range">
+              <div class="range-header">
+                <span>Range</span>
+                <span class="range-filter">
+                  <span>Search in</span>
+                  <Select
+                    v-model="rangeType"
+                    :options="propertyRangeTypes"
+                    option-label="label"
+                    option-value="value"
+                    size="small"
+                    aria-label="Range type to search"
+                    @change="updateRangeType"
                   >
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
-      <span v-if="invalid && showValidation" class="error-message-text">{{ validationErrorMessage }}</span>
+                    <template #option="slotProps">
+                      <div v-tooltip="slotProps.option.tooltip">{{ slotProps.option.label }}</div>
+                    </template>
+                  </Select>
+                </span>
+              </div>
+            </th>
+            <th class="col-flag">Required</th>
+            <th class="col-flag">Unique</th>
+            <th class="col-actions"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, index) in dmProperties" v-bind:key="index" class="property">
+            <td>
+              <AutocompleteSearchBar
+                v-model:selected="row.path"
+                :class="row.error === 'Property must have a path' && invalid && showValidation ? 'field-invalid' : ''"
+                :imQuery="pSuggestions"
+                :root-entities="['http://endhealth.info/im#Properties']"
+                :search-placeholder="'Select property'"
+                data-testid="property-autocomplete"
+              />
+              <div v-if="invalid && showValidation && row.error" class="error-message-text">{{ row.error }}</div>
+            </td>
+            <td>
+              <AutocompleteSearchBar
+                v-model:selected="row.range"
+                :class="row.error === 'Property must have a range' && invalid && showValidation ? 'field-invalid' : ''"
+                :imQuery="rSuggestions"
+                :search-placeholder="'Select range'"
+                data-testid="range-autocomplete"
+              />
+            </td>
+            <td class="col-flag"><Checkbox v-model="row.required" binary aria-label="Required" /></td>
+            <td class="col-flag"><Checkbox v-model="row.unique" binary aria-label="Unique" /></td>
+            <td class="col-actions">
+              <Button
+                :disabled="index == 0 || dmProperties[index - 1].inherited != undefined"
+                severity="secondary"
+                text
+                size="small"
+                icon="fa-solid fa-chevron-up"
+                aria-label="Move up"
+                @click="moveUp(index)"
+              />
+              <Button
+                :disabled="index == dmProperties.length - 1"
+                severity="secondary"
+                text
+                size="small"
+                icon="fa-solid fa-chevron-down"
+                aria-label="Move down"
+                @click="moveDown(index)"
+              />
+              <Button
+                severity="danger"
+                text
+                size="small"
+                icon="fa-solid fa-trash"
+                aria-label="Delete property"
+                data-testid="delete-property-button"
+                @click="deleteProperty(index)"
+              />
+            </td>
+          </tr>
+          <tr>
+            <td colspan="5">
+              <div class="add-buttons">
+                <Button
+                  severity="secondary"
+                  outlined
+                  size="small"
+                  icon="fa-solid fa-plus"
+                  label="Add property"
+                  data-testid="add-property-button"
+                  @click="addProperty"
+                />
+                <Button
+                  severity="secondary"
+                  text
+                  size="small"
+                  icon="fa-solid fa-pencil"
+                  label="Create new"
+                  data-testid="create-new-property-button"
+                  @click="directService.create()"
+                />
+              </div>
+            </td>
+          </tr>
+          <tr v-for="(row, index) in dmPropertiesInherited" v-bind:key="'inherited-' + index" class="property inherited">
+            <td class="read-only">
+              <span data-testid="property-path-search">{{ row.path.name || row.path.iri }}</span>
+              <div v-if="invalid && showValidation && row.error" class="error-message-text">{{ row.error }}</div>
+            </td>
+            <td class="read-only">
+              <span data-testid="property-range-search">{{ row.range?.name || row.range?.iri }}</span>
+            </td>
+            <td class="col-flag"><Checkbox :model-value="row.required" binary disabled aria-label="Required" /></td>
+            <td class="col-flag"><Checkbox :model-value="row.unique" binary disabled aria-label="Unique" /></td>
+            <td class="col-actions">
+              <Tag
+                v-if="row.inherited && row.inherited.length > 0"
+                v-tooltip.top="getInheritedTooltipName(row.inherited)"
+                severity="secondary"
+                class="cursor-pointer"
+                @click="directService.view(row.inherited[0].iri)"
+              >
+                <span>Inherited <IMFontAwesomeIcon icon="fa-duotone fa-arrow-up-right-from-square" /></span>
+              </Tag>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+    <span v-if="invalid && showValidation" class="error-message-text">{{ validationErrorMessage }}</span>
   </div>
 </template>
 
@@ -305,20 +289,9 @@ onMounted(() => {
   loading.value = false;
 });
 
-const hover: Ref<boolean | SimpleProp | undefined> = ref();
-
-function mouseover(event: Event, row: boolean | SimpleProp) {
-  event.stopPropagation();
-  hover.value = row;
-}
 function updateRangeType(e: { value: string }) {
   rangeType.value = e.value;
   updateRangeQuery(rSuggestions.value, rangeType.value);
-}
-
-function mouseout(event: Event) {
-  event.stopPropagation();
-  hover.value = false;
 }
 
 function processProps() {
@@ -517,54 +490,12 @@ function updateEntity() {
 </script>
 
 <style scoped>
-.error-message-text {
-  color: red;
-}
-
-.error-message-container {
-  padding: 0.3rem;
-}
-
-.error-message-container-highlight {
-  padding: 0.3rem;
-  border: 1px solid red;
-  border-radius: var(--p-textarea-border-radius);
-}
-
-.toggle-button {
-  margin-right: 0.5rem;
-}
-
 .property-builder {
   flex: 1 1 auto;
 }
 
-.property {
-  display: flex;
-  margin-bottom: 4px;
-}
-
-.property > * {
-  margin-right: 4px;
-}
-
-.propertyPath {
-  width: 100%;
-}
-
-.td-50 {
-  width: 50%;
-  vertical-align: center;
-}
-
-.td-nw {
-  white-space: nowrap;
-  vertical-align: top;
-}
-
 .title-bar {
   display: flex;
-  flex-flow: row nowrap;
   justify-content: center;
   gap: 0.25rem;
   width: 100%;
@@ -574,83 +505,90 @@ function updateEntity() {
   color: var(--p-red-500);
 }
 
-.children-container {
-  background-color: #781c8110;
-  border: #781c8130 1px solid;
-  border-radius: 5px;
-  padding: 0 0.5rem;
+.property-panel {
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+  overflow-x: auto;
 }
 
-.children-container-hover {
-  background-color: #781c8110;
-  border: #781c81 1px solid;
-  border-radius: 5px;
-  padding: 0 0.5rem;
-}
-
-.table-row {
-  background-color: #781c8110;
-  border: #781c8130 1px;
-  border-style: solid none solid none;
-  padding: 0.5rem;
-  margin: 0;
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.table-row-hover {
-  background-color: #781c8110;
-  border: #781c81 1px;
-  border-style: solid none solid none;
-  padding: 0.5rem;
-  margin: 0;
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
+.property-panel-invalid {
+  border-color: var(--p-red-500);
 }
 
 table {
-  border-collapse: inherit;
-  border-spacing: 0px 0.5rem;
   width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 0.25rem 0.375rem;
+  border-bottom: 1px solid var(--p-content-border-color);
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
 }
 
 td {
-  border: #781c8130 1px;
-  border-style: solid none solid none;
-  padding: 0.5rem;
-  margin: 0.5rem;
+  padding: 0.1875rem 0.375rem;
+  vertical-align: middle;
 }
 
-td:last-child {
-  border-radius: 0 5px 5px 0;
-  border-style: solid solid solid none;
+.property {
+  border-bottom: 1px solid var(--p-content-border-color);
 }
 
-td:first-child {
-  border-radius: 5px 0 0 5px;
-  border-style: solid none solid solid;
+.property:hover {
+  background: var(--p-content-hover-background);
 }
 
-.hover-button {
-  color: #00000030 !important;
-  border-style: dashed !important;
-  background-color: transparent;
+.read-only {
+  padding-left: 0.875rem;
 }
 
-.button-group {
-  min-width: 70%;
+.col-path,
+.col-range {
+  width: 50%;
+}
+
+.range-header,
+.range-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.range-header {
+  justify-content: space-between;
+}
+
+.range-filter {
+  font-weight: 400;
+}
+
+.col-flag {
+  text-align: center;
+}
+
+.col-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.add-buttons {
   display: flex;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  padding: 0.25rem 0;
 }
 
-.builder-button {
-  min-width: 10rem;
+.field-invalid {
+  border: 1px solid var(--p-red-500);
+  border-radius: var(--p-border-radius-md);
 }
 
-.row-buttons {
-  flex: 0 0 auto;
+.error-message-text {
+  color: var(--p-red-500);
+  font-size: 0.8125rem;
 }
 </style>

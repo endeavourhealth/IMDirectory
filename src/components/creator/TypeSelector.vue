@@ -5,7 +5,7 @@
         <ProgressSpinner />
       </div>
       <div v-else class="header-content-container">
-        <span class="text">Select entity type:</span>
+        <span class="text">Select entity type</span>
         <div class="type-buttons-container">
           <button v-for="(option, idx) in typeOptions" v-bind:key="idx" class="custom-button" @click="typeSelected(option)">
             <span>{{ option.name }}</span>
@@ -92,84 +92,23 @@ function typeSelected(data: ExtendedEntityReferenceNode) {
 }
 
 .text {
-  font-size: large;
-  padding: 0 0 1rem 0;
+  font-weight: 600;
+  padding: 0 0 0.75rem 0;
 }
 
 .custom-button {
-  display: flex;
-  font-family: "Lato", sans-serif;
-  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-  background: #bb3f3f;
-  color: #fff;
-  line-height: 42px;
-  padding: 0 1rem;
-  border: none;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-md);
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  font-weight: 500;
 }
 
-.custom-button span {
-  flex: 1 1 auto;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.custom-button:before,
-.custom-button:after {
-  position: absolute;
-  content: "";
-  height: 0%;
-  width: 2px;
-  background: #bb3f3f;
-}
-.custom-button:before {
-  right: 0;
-  top: 0;
-  transition: all 500ms ease;
-}
-.custom-button:after {
-  left: 0;
-  bottom: 0;
-  transition: all 500ms ease;
-}
-.custom-button:hover {
-  color: #bb3f3f;
-  background: transparent;
-}
-.custom-button:hover:before {
-  transition: all 500ms ease;
-  height: 100%;
-}
-.custom-button:hover:after {
-  transition: all 500ms ease;
-  height: 100%;
-}
-.custom-button span:before,
-.custom-button span:after {
-  position: absolute;
-  content: "";
-  background: #bb3f3f;
-}
-.custom-button span:before {
-  left: 0;
-  top: 0;
-  width: 0%;
-  height: 2px;
-  transition: all 500ms ease;
-}
-.custom-button span:after {
-  right: 0;
-  bottom: 0;
-  width: 0%;
-  height: 2px;
-  transition: all 500ms ease;
-}
-.custom-button span:hover:before {
-  width: 100%;
-}
-.custom-button span:hover:after {
-  width: 100%;
+.custom-button:hover,
+.custom-button:focus-visible {
+  border-color: var(--p-primary-color);
+  background: var(--p-content-hover-background);
 }
 </style>

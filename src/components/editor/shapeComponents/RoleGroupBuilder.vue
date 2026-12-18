@@ -17,23 +17,23 @@
             }}</span>
             <div class="roleGroupTitle">
               <label>Role Group {{ rgIndex }}</label>
-              <Button class="p-button-danger m-2" icon="fa-solid fa-trash" severity="danger" size="small" @click="deleteRoleGroup(rgIndex)" />
+              <Button severity="danger" text class="m-2" icon="fa-solid fa-trash" size="small" @click="deleteRoleGroup(rgIndex)" />
             </div>
             <div v-for="(row, rIndex) in rg" v-bind:key="rIndex">
               <div v-if="!isObjectHasKeys(row.key, ['iri']) || row.key.iri != IM.GROUP_NUMBER" class="roleGroupRow concept-colours">
                 <AutocompleteSearchBar v-model:selected="row.key" :im-query="request" :search-placeholder="'Search properties'" class="roleProperty" />
                 <span style="width: 1rem; text-align: center">:</span>
                 <AutocompleteSearchBar v-model:selected="row.value" :im-query="valueRequest" :search-placeholder="'Search quantifiers'" class="roleProperty" />
-                <Button class="p-button-danger m-2" icon="fa-solid fa-trash" severity="danger" @click="deleteRole(rg, rIndex)" />
+                <Button severity="danger" text class="m-2" icon="fa-solid fa-trash" @click="deleteRole(rg, rIndex)" />
               </div>
             </div>
             <div class="buttonGroup role-button">
-              <Button class="p-button" icon="fa-solid fa-plus" label="Add role" severity="success" @click="addRole(rg)" />
+              <Button severity="secondary" outlined class="p-button" icon="fa-solid fa-plus" label="Add role" @click="addRole(rg)" />
             </div>
           </div>
         </div>
         <div class="buttonGroup">
-          <Button :disabled="loading" class="p-button" icon="fa-solid fa-plus" label="Add Group" severity="success" @click="addRoleGroup" />
+          <Button severity="secondary" outlined :disabled="loading" class="p-button" icon="fa-solid fa-plus" label="Add Group" @click="addRoleGroup" />
         </div>
       </div>
     </div>
@@ -298,13 +298,13 @@ div.error-message {
 }
 
 .concept-colours {
-  border: #d2b33f30 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: var(--p-textarea-border-radius);
-  background-color: #d2b33f10;
+  background-color: var(--builder-bg);
 }
 
 .concept-colours:hover {
-  border: #d2b33f 1px solid;
+  border: var(--p-primary-color) 1px solid;
 }
 
 .roleGroupTitle {

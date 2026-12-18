@@ -29,9 +29,10 @@
             <SideBar :editorEntity="editorEntity" />
           </div>
           <Button
+            severity="secondary"
+            outlined
             :label="showSidebar ? 'hide sidebar' : 'show sidebar'"
             class="p-button-rounded p-button-outlined sidebar-toggle"
-            severity="info"
             @click="onShowSidebar"
           />
         </div>
@@ -41,7 +42,7 @@
           </div>
           <div id="creator-button-bar" class="button-bar">
             <Button data-testid="cancel-button" icon="fa-solid fa-xmark" label="Cancel" severity="secondary" @click="closeCreator" />
-            <Button class="save-button" icon="fa-solid fa-check" label="Create" severity="success" @click="submit" />
+            <Button class="save-button" icon="fa-solid fa-check" label="Create" @click="submit" />
           </div>
         </div>
       </div>
@@ -298,8 +299,8 @@ async function showEntityFoundWarning() {
           "</span>",
         showCloseButton: false,
         showCancelButton: true,
-        cancelButtonText: "No",
-        confirmButtonText: "Yes",
+        cancelButtonText: "Discard",
+        confirmButtonText: "Continue editing",
         reverseButtons: true
       }
     })
