@@ -90,7 +90,7 @@ const userStore = useUserStore();
 const userFavourites = computed(() => userStore.favourites);
 const currentUser = computed(() => userStore.currentUser);
 
-const selected: Ref<ExtendedSearchResultSummary> = ref({} as ExtendedSearchResultSummary);
+const selected: Ref<ExtendedSearchResultSummary | undefined> = ref();
 const favourites: Ref<ExtendedSearchResultSummary[]> = ref([]);
 const loading: Ref<boolean> = ref(false);
 
@@ -123,6 +123,8 @@ async function getFavouritesDetails() {
   }
   const temp: ExtendedSearchResultSummary[] = [];
   for (const result of results) {
+    // A favourite that no longer resolves has no iri: skip it rather than show a blank, highlighted row
+    if (!result?.iri) continue;
     const clone: ExtendedSearchResultSummary = {} as ExtendedSearchResultSummary;
     if (result && isObjectHasKeys(result, [RDF.TYPE, RDFS.LABEL, "iri"])) {
       if (isString(result.iri)) clone.iri = result.iri;
