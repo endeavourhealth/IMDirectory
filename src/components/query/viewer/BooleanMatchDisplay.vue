@@ -1,5 +1,5 @@
 <template>
-  <span :style="{ backgroundColor: selected || parentSelected ? '#e5e5e5' : '' }">
+  <span :style="{ backgroundColor: selected || parentSelected ? 'var(--builder-chip-bg)' : '' }">
     <span v-if="depth > 0" style="padding-right: 0.5rem">...</span>
     <template v-if="parentOperator === Bool.rule">
       <span class="rule">Rule {{ clauseIndex + 1 }}</span>
@@ -121,7 +121,7 @@ function onClauseCheckChange() {
 }
 
 .and {
-  color: #707824;
+  color: var(--p-primary-color);
   font-style: italic;
   padding-right: 0.3rem;
 }

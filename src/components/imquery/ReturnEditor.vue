@@ -24,7 +24,7 @@
       </div>
     </template>
     <div>
-      <Button class="add-button" icon="fa-solid fa-plus" label="Add column" size="small" @click="addColumn" />
+      <Button class="add-button" severity="secondary" outlined icon="fa-solid fa-plus" label="Add column" size="small" @click="addColumn" />
     </div>
   </div>
 </template>
@@ -100,19 +100,4 @@ function removeReturn(index: number) {
 }
 .as-editor {
   width: 15rem;
-}
-.add-button,
-.delete-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus {
-  background-color: #a5d6a7;
-}
-</style>
+}</style>

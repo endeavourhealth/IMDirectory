@@ -359,9 +359,9 @@ function stripValidation(build: any) {
   box-sizing: border-box;
   min-width: 0;
   padding: 0.5rem;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: 5px;
-  background-color: #488bc210;
+  background-color: var(--builder-bg);
   margin: 0.5rem;
   font-size: 1rem;
   cursor: default;
@@ -370,8 +370,8 @@ function stripValidation(build: any) {
     box-shadow 0.15s;
 }
 .column-group-display.drag-over {
-  border-color: #488bc2;
-  box-shadow: 0 0 0 2px #488bc280;
+  border-color: var(--p-primary-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-primary-color) 40%, transparent);
 }
 .column-group-display .drag-handle {
   cursor: grab;

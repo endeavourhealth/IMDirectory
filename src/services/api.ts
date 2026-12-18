@@ -82,7 +82,7 @@ async function handle403(error: any) {
     if (error.response?.data) {
       showError("Access denied", error.response.data.debugMessage);
     } else if (error?.config?.url) {
-      showError("Access denied", "Login required for " + error.config.url.substring(error.config.url.lastIndexOf("/") + 1) + ".");
+      showError("Access denied", "Sign in required for " + error.config.url.substring(error.config.url.lastIndexOf("/") + 1) + ".");
     } else {
       showError("Access denied");
     }

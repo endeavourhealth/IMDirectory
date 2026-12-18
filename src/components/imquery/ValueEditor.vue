@@ -266,8 +266,8 @@ function updateUnits() {
 <style scoped>
 .relative-buttons {
   margin-top: 0.5rem;
-  --p-radiobutton-checked-border-color: green;
-  --p-radiobutton-checked-background: white;
+  --p-radiobutton-checked-border-color: var(--p-primary-color);
+  --p-radiobutton-checked-background: var(--p-content-background);
   --p-radiobutton-icon-checked-color: black;
   --p-radiobutton-icon-size: 10px;
 }

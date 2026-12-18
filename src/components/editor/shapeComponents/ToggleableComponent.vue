@@ -5,7 +5,6 @@
       onLabel="Activate"
       offLabel="Deactivate"
       aria-label="deactivate/activate entity"
-      :class="checked ? 'p-button-success' : 'p-button-danger'"
       class="toggle-button"
     />
     <h2 v-if="shape.showTitle && checked" class="title">{{ shape.name }}</h2>

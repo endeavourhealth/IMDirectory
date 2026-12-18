@@ -1,3 +1,13 @@
+.p-datatable-thead > tr > th,
+.p-treetable-thead > tr > th {
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
+}
+
+.p-button-label {
+  white-space: nowrap;
+}
+
 .p-tree-node-content {
   @apply p-0;
 }

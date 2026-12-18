@@ -34,12 +34,14 @@
         />
       </div>
       <div>
-        <Button class="add-button" data-testid="add-bool-concept-button" icon="fa-solid fa-plus" label="Add concept" type="button" @click.stop="addConcept()" />
+        <Button class="add-button" severity="secondary" outlined data-testid="add-bool-concept-button" icon="fa-solid fa-plus" label="Add concept" type="button" @click.stop="addConcept()" />
       </div>
     </div>
     <div v-if="boolGroup" class="add-group">
       <Button
         class="add-button"
+        severity="secondary"
+        outlined
         data-testid="add-refinement-button"
         icon="fa-solid fa-plus"
         label="Add attribute to concept group"
@@ -145,7 +147,7 @@
               data-testid="list-entailment-select"
               option-label="label"
               option-value="value"
-              style="width: 5.5rem; min-height: 2.3rem"
+              style="width: 4.5rem"
               @update:modelValue="updateEntailment"
             >
               <template #value>
@@ -199,15 +201,15 @@
         </div>
         <div class="stack">
           <div v-if="hasConcept && !adding" class="add-group">
-            <Button class="add-button" data-testid="add-to-list-button" icon="fa-solid fa-plus" label="to list" type="button" @click="addIn()" />
+            <Button class="add-button" severity="secondary" outlined data-testid="add-to-list-button" icon="fa-solid fa-plus" label="to list" type="button" @click="addIn()" />
           </div>
           <div class="add-group">
-            <Button class="add-button" data-testid="add-refinement-button" icon="fa-solid fa-plus" label="attribute" type="button" @click="addRefinement()" />
+            <Button class="add-button" severity="secondary" outlined data-testid="add-refinement-button" icon="fa-solid fa-plus" label="attribute" type="button" @click="addRefinement()" />
           </div>
         </div>
 
         <div class="add-group">
-          <Button class="delete-button" icon="fa-solid fa-trash" @click.stop="deleteMatch" />
+          <Button v-tooltip="'Delete concept'" class="delete-button" icon="fa-solid fa-trash" severity="danger" text @click.stop="deleteMatch" />
         </div>
       </div>
       <div v-if="match.where && rootProperties">
@@ -229,7 +231,7 @@
     </div>
   </div>
   <div v-if="rootBool && !boolGroup">
-    <Button class="add-button" data-testid="add-bool-concept-button" icon="fa-solid fa-plus" label="Add concept" type="button" @click.stop="addConcept()" />
+    <Button class="add-button" severity="secondary" outlined data-testid="add-bool-concept-button" icon="fa-solid fa-plus" label="Add concept" type="button" @click.stop="addConcept()" />
   </div>
 </template>
 
@@ -572,25 +574,6 @@ async function updateQueryForPropertySearch() {
 </script>
 
 <style scoped>
-.add-button,
-.delete-button {
-  color: #444444;
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus {
-  background-color: #a5d6a7;
-}
-.delete-button:hover,
-.delete-button:focus {
-  background-color: red;
-}
-
 .nested-match-container {
   display: flex;
   width: 99%;
@@ -599,9 +582,9 @@ async function updateQueryForPropertySearch() {
   flex: 1 1 0;
   min-width: 0;
   padding: 0.5rem;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: 5px;
-  background-color: #488bc210;
+  background-color: var(--builder-bg);
   margin: 0.5rem;
   font-size: 1rem;
 }
@@ -618,9 +601,9 @@ async function updateQueryForPropertySearch() {
   flex: 1 1 0;
   min-width: 0;
   padding: 0.5rem;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: 5px;
-  background-color: #488bc210;
+  background-color: var(--builder-bg);
   margin: 0.5rem;
   font-size: 1rem;
 }
@@ -668,6 +651,11 @@ async function updateQueryForPropertySearch() {
   flex-flow: row nowrap;
   align-items: center;
   gap: 0.25rem;
+}
+
+.stack {
+  display: flex;
+  flex-flow: row nowrap;
 }
 
 .add-group {

@@ -21,7 +21,7 @@ export const useSharedStore = defineStore("shared", () => {
   const activeProfile = ref<{ uuid: string; activeClausePath: string }>({ uuid: "", activeClausePath: "" });
   const error = ref<string>("");
   const isPublicMode = ref<boolean | undefined>();
-  const isDevMode = ref<boolean>(true);
+  const isDevMode = ref<boolean | undefined>();
   const signupUrl = ref<string>("");
 
   function updateShowCookieConsent(bool: boolean) {

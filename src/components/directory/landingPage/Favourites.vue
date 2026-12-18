@@ -5,7 +5,15 @@
   <div v-else class="favourites-container">
     <div class="flex flex-row flex-nowrap items-center justify-between">
       <span class="title"> Favourites </span>
-      <Button @click="confirmClearFavourites" label="Clear favourites" :disabled="!favourites.length" data-testid="clear-favourites-button" />
+      <Button
+        @click="confirmClearFavourites"
+        label="Clear favourites"
+        severity="secondary"
+        outlined
+        size="small"
+        :disabled="!favourites.length"
+        data-testid="clear-favourites-button"
+      />
     </div>
     <div class="datatable-container">
       <DataTable
@@ -18,7 +26,7 @@
         scrollHeight="flex"
         class="p-datatable-sm favourites-datatable"
       >
-        <template #empty>{{ !currentUser ? "Login to add favourites" : "No favourites" }}</template>
+        <template #empty>{{ !currentUser ? "Sign in to add favourites" : "No favourites" }}</template>
         <Column field="name" header="Name">
           <template #body="{ data }: { data: ExtendedSearchResultSummary }">
             <div class="favourite-name-icon-container">
@@ -169,7 +177,8 @@ async function clearFavourites() {
   width: 100%;
   flex-flow: column nowrap;
   overflow: auto;
-  padding: 1rem;
+  padding: 0.75rem 1rem;
+  gap: 0.5rem;
 }
 
 .datatable-container {
@@ -178,9 +187,8 @@ async function clearFavourites() {
 }
 
 .title {
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
 }
 
 .recent-icon {

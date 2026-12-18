@@ -2,7 +2,7 @@
   <div
     :style="{
       marginLeft: `${depth * 10}px`,
-      backgroundColor: selected || parentSelected ? '#e5e5e5' : ''
+      backgroundColor: selected || parentSelected ? 'var(--builder-chip-bg)' : ''
     }"
   >
     <template v-if="boolGroup && operator">
@@ -287,7 +287,7 @@ async function expandCohort() {
 }
 
 .and {
-  color: #707824;
+  color: var(--p-primary-color);
   font-style: italic;
   padding-right: 0.3rem;
 }

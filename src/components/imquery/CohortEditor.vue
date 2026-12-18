@@ -78,10 +78,10 @@
     </div>
     <template #footer>
       <div class="button-footer">
-        <Button class="add-button" data-testid="cancel-edit-feature-button" label="Cancel" text @click="onCancel" />
+        <Button class="add-button" severity="secondary" outlined size="small" data-testid="cancel-edit-feature-button" label="Cancel" text @click="onCancel" />
         <Button
           v-if="cohortIri"
-          class="add-button"
+          class="add-button" severity="secondary" outlined size="small"
           data-testid="import-reference-button"
           label="Import query as reference"
           text
@@ -90,7 +90,7 @@
         />
         <Button
           v-if="cohortIri && importClauses.size > 0"
-          class="add-button"
+          class="add-button" severity="secondary" outlined size="small"
           data-testid="import-definition-button"
           label="Import selected clause as clause"
           text
@@ -297,19 +297,6 @@ async function updateSelectedFromIri(iri: string) {
   height: 100%;
   flex: 1 1 auto;
 }
-.add-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus {
-  background-color: #a5d6a7;
-}
 .column-selector {
   max-height: 80vh;
   display: flex;
@@ -322,7 +309,7 @@ async function updateSelectedFromIri(iri: string) {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border-bottom: 10px solid #ccc;
+  border-bottom: 10px solid var(--builder-border);
 }
 
 .description {

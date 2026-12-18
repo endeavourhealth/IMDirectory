@@ -62,8 +62,12 @@ function setItems() {
 <style scoped>
 #workflow-sidebar {
   flex: 0 0 auto;
-  width: 30%;
+  width: 15rem;
   height: 100%;
   border-right: 1px solid var(--p-menu-border-color);
+}
+
+#workflow-sidebar :deep(.p-menu) {
+  border: none;
 }
 </style>

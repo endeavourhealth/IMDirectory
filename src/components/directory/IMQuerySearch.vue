@@ -137,7 +137,7 @@ function format() {
 }
 
 .title {
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
   margin-top: 0.5rem;

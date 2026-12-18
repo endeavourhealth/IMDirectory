@@ -45,7 +45,7 @@ step("Open IMDirectory", async () => {
 
     await pw.page.waitForSelector('[data-testid="account-menu"]');
     await pw.page.click('[data-testid="account-menu"]');
-    await pw.page.click("#account-menu >> text=Login");
+    await pw.page.click("#account-menu >> text=Sign in");
   }
 
   const username = process.env.TEST_USERNAME || "testuser";
