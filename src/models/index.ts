@@ -20,7 +20,6 @@ export { type Binding, BindingSchema, isBinding } from "./Binding";
 export { isChartMapNode, type ChartMapNode, ChartMapNodeSchema } from "./ChartMapNode";
 export { isChartTableNode, type ChartTableNode, ChartTableNodeSchema } from "./ChartTableNode";
 export { isCodeGen, type CodeGen, CodeGenSchema } from "./CodeGen";
-export { isCognitoRequest, type CognitoGroupRequest, CognitoGroupRequestSchema } from "./CognitoGroupRequest";
 export { isConcept, type Concept, ConceptSchema } from "./Concept";
 export { isSetContent, type SetContent, SetContentSchema } from "./SetContent";
 export { isSetDiffObject, type SetDiffObject, SetDiffObjectSchema } from "./SetDiffObject";
