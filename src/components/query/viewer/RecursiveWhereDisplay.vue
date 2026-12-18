@@ -127,7 +127,7 @@ function getOperator(operator: Bool | undefined, index: number): string {
 }
 
 .and {
-  color: #707824;
+  color: var(--p-primary-color);
   font-style: italic;
   padding-right: 0.3rem;
 }

@@ -76,7 +76,7 @@
               <div>
                 <div class="entry-header">
                   <label class="entry-number">Entry {{ index + 1 }} : {{ entry.targetText }}</label>
-                  <Button icon="fa-solid fa-trash" severity="danger" size="small" @click="deleteEntry(index)" />
+                  <Button severity="danger" text icon="fa-solid fa-trash" size="small" @click="deleteEntry(index)" />
                 </div>
                 <div class="entry-fields">
                   <div class="source-entity">
@@ -112,9 +112,9 @@
               </div>
             </div>
             <div class="action-bar">
-              <Button icon="fa-solid fa-plus" label="Add Entry" severity="success" @click="addEntry" />
-              <Button v-if="entries.length > 0" icon="fa-solid fa-times" label="Clear All" severity="danger" @click="clearEntries" />
-              <Button icon="fa-solid fa-upload" label="Upload File" severity="info" @click="triggerUpload" />
+              <Button severity="secondary" outlined icon="fa-solid fa-plus" label="Add Entry" @click="addEntry" />
+              <Button severity="danger" outlined v-if="entries.length > 0" icon="fa-solid fa-times" label="Clear All" @click="clearEntries" />
+              <Button severity="secondary" outlined icon="fa-solid fa-upload" label="Upload File" @click="triggerUpload" />
               <input ref="fileInput" accept=".csv,.tab,.tsv,.txt" style="display: none" type="file" @change="handleFileUpload" />
             </div>
           </div>
@@ -386,14 +386,14 @@ div.error-message {
 }
 
 .entry-card {
-  border: #d2b33f30 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: var(--p-textarea-border-radius);
-  background-color: #d2b33f10;
+  background-color: var(--builder-bg);
   padding: 0.5rem;
 }
 
 .entry-card:hover {
-  border: #d2b33f 1px solid;
+  border: var(--p-primary-color) 1px solid;
 }
 
 .entry-header {

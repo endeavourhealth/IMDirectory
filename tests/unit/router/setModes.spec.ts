@@ -10,6 +10,7 @@ describe("setModes", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.restoreAllMocks();
+    vi.spyOn(StatusService, "isDevMode").mockResolvedValue(false);
   });
 
   it("reads the public mode into the store", async () => {
@@ -43,7 +44,10 @@ describe("setModes", () => {
   });
 
   it("tries again on the next call when a mode could not be read", async () => {
-    const isPublicMode = vi.spyOn(StatusService, "isPublicMode").mockResolvedValueOnce(undefined as unknown as boolean).mockResolvedValue(true);
+    const isPublicMode = vi
+      .spyOn(StatusService, "isPublicMode")
+      .mockResolvedValueOnce(undefined as unknown as boolean)
+      .mockResolvedValue(true);
     await setModes();
     expect(useSharedStore().isPublicMode).toBeUndefined();
     await setModes();

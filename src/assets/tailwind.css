@@ -23,34 +23,52 @@
   }
 
   body {
-    @apply text-base sm:text-sm md:text-base lg:text-lg xl:text-xl;
+    font-size: 1rem;
+    line-height: 1.45;
   }
 
   h1 {
-    @apply text-3xl;
-    @apply font-bold;
-    @apply my-2;
+    @apply my-2 text-xl font-semibold;
   }
 
   h2 {
-    @apply text-2xl;
-    @apply font-bold;
-    @apply my-2;
+    @apply my-2 text-lg font-semibold;
   }
 
-  h3 {
-    @apply text-xl;
-    @apply font-semibold;
-    @apply my-2;
-  }
-
+  h3,
   h4 {
-    @apply text-lg;
-    @apply font-semibold;
-    @apply my-1;
+    @apply my-2 text-base font-semibold;
   }
 
   p {
     @apply my-1;
   }
+}
+
+/* Query, ECL and shape builders: neutral nested panels. The fill is translucent so that nesting stays visible. */
+:root {
+  --builder-bg: color-mix(in srgb, var(--p-surface-500) 5%, transparent);
+  --builder-border: var(--p-content-border-color);
+  --builder-chip-bg: color-mix(in srgb, var(--p-surface-500) 12%, transparent);
+  --builder-active: color-mix(in srgb, var(--p-primary-color) 18%, transparent);
+  --builder-invalid: color-mix(in srgb, var(--p-red-500) 25%, transparent);
+}
+
+/* A scrolling page under the top bar, holding cards */
+.app-page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem 1rem;
+}
+
+.app-card {
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  padding: 1rem;
 }

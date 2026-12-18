@@ -24,11 +24,12 @@
     </IconField>
 
     <Button
+      severity="secondary"
+      outlined
       v-tooltip="'Advanced search'"
       :disabled="disabled"
       data-testid="autocomplete-search-button"
       icon="pi pi-search"
-      severity="info"
       @click="advancedSearch"
     />
     <Popover ref="resultsOP" :breakpoints="{ '960px': '75vw', '640px': '100vw' }" :style="{ width: '450px' }" appendTo="body">

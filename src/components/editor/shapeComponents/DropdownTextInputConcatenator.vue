@@ -7,7 +7,7 @@
       </div>
       <div class="content-container">
         <Select :disabled="loading" class="dropdown" v-model="selectedDropdownOption" :options="dropdownOptions" optionLabel="name" />
-        <InputText :disabled="loading" class="p-inputtext-lg input-text" :class="invalid && showValidation && 'invalid'" v-model="userInput" type="text" />
+        <InputText :disabled="loading" class="input-text" :class="invalid && showValidation && 'invalid'" v-model="userInput" type="text" />
         <ProgressSpinner v-if="loading" class="loading-icon" style="height: 2rem; width: 2rem" strokeWidth="8" />
       </div>
       <span>{{ selectedDropdownOption ? selectedDropdownOption.iri : "" }}{{ userInput }}</span>

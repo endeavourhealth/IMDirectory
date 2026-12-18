@@ -6,7 +6,7 @@
       :options="ConstraintOperatorOptions"
       option-label="label"
       option-value="value"
-      style="width: 5.5rem; min-height: 2.3rem"
+      style="width: 4.5rem"
       @change="updateConstraintOperator"
     >
       <template #value="slotProps">

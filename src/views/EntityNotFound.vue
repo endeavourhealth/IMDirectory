@@ -1,6 +1,6 @@
 <template>
   <div id="entity-not-found-container">
-    <IMFontAwesomeIcon icon="fa-solid fa-circle-exclamation" class="error-icon" size="10x" />
+    <IMFontAwesomeIcon icon="fa-solid fa-circle-exclamation" class="error-icon" size="5x" />
     <h1 class="error-code">404</h1>
     <h1 class="error-header">Entity not found</h1>
     <h2 v-if="iri" class="error-header">Entity iri: "{{ iri }}"</h2>
@@ -47,7 +47,7 @@ async function goHome() {
 
 .error-code {
   color: var(--p-text-color);
-  font-size: 6rem;
+  font-size: 2rem;
   margin: 1.5rem 0 0.5rem 0;
 }
 

@@ -1,134 +1,123 @@
 <template>
   <div id="topbar">
     <div id="topbar-start">
-      <img class="im-logo" src="/logos/Logo-object-empty.png" alt="IM logo" v-on:click="toLandingPage" data-testid="im-logo" />
+      <button type="button" class="brand" @click="toLandingPage" data-testid="im-logo">
+        <img class="im-logo" src="/logos/Logo-object-empty.png" alt="IM logo" />
+        <span>IM Directory</span>
+      </button>
     </div>
     <div id="topbar-content">
       <slot name="content" />
     </div>
     <div id="topbar-end" class="topbar-end">
-      <!--      <div v-if="isLoggedIn" class="topbar-end">
-        <span class="filter-text filter">Include drafts:</span>
-        <ToggleSwitch id="user-graph-switch" class="filter-toggle mx-2 filter" v-model="includeUserGraph" data-testid="user-graph-switch"></ToggleSwitch>
-        <IMFontAwesomeIcon
-          class="mt-0.5 mr-2"
-          v-tooltip.bottom="{
-            value: 'When enabled, this will include your own unpublished drafts in places such as search results and the navigation tree.'
-          }"
-          icon="fa-regular fa-circle-question"
-        >
-        </IMFontAwesomeIcon>
-      </div>-->
-      <Popover ref="themesMenu" id="themes-menu" @mouseleave="themesMenu.hide()" scrollable>
-        <div class="theme-container">
-          <h2>Primary</h2>
-          <div class="color-picker">
-            <Button
-              v-for="(color, index) in themeOptions.primaryColours"
-              rounded
-              class="round-button border-none"
-              :class="selectedPrimaryColor === color && 'selected-primary'"
-              :style="'background-color:var(--p-' + color + '-500)'"
-              v-tooltip="color"
-              @click="
-                () => {
-                  selectedPrimaryColor = color;
-                  changePrimaryColor(color);
-                }
-              "
-              v-bind:key="index"
-            />
-          </div>
-          <h2>Surface</h2>
-          <div class="color-picker">
-            <Button
-              v-for="(color, index) in themeOptions.surfaceColours"
-              rounded
-              class="round-button border-none"
-              :class="selectedSurfaceColor === color && 'selected-surface'"
-              :style="'background-color:var(--p-' + color + '-500)'"
-              v-tooltip="color"
-              @click="
-                () => {
-                  selectedSurfaceColor = color;
-                  changeSurfaceColor(color);
-                }
-              "
-              v-bind:key="index"
-            />
-          </div>
-          <h2>Presets</h2>
-          <div class="flex flex-row flex-wrap">
-            <SelectButton v-model="preset" :options="themeOptions.presets" :allowEmpty="false" />
-          </div>
-          <h2>Dark mode</h2>
-          <ToggleSwitch v-model="darkMode" />
-        </div>
-      </Popover>
-
-      <Button
-        v-tooltip.bottom="'Upload/Download'"
-        icon="fa-duotone fa-arrow-down-up-across-line"
-        class="p-button-rounded p-button-text p-button-plain p-button-lg p-button-icon-only topbar-end-button ml-auto"
-        @click="openUploadDownloadMenu"
+      <a
+        v-if="isDevMode"
+        class="env-badge"
+        href="https://im.endhealth.co.uk"
+        v-tooltip.bottom="'Development site: it may behave unexpectedly. Click to go to the live site.'"
+        >DEVELOPMENT</a
+      >
+      <button
+        type="button"
+        class="bar-button"
+        aria-label="Upload or download"
+        aria-haspopup="true"
+        v-tooltip.bottom="'Upload / download'"
+        @click="uploadDownloadMenu.toggle($event)"
         data-testid="upload-download-button"
-      />
-      <Menu ref="uploadDownloadMenu" id="upload-download-menu" :model="uploadDownloadItems" :popup="true" />
-      <Button
+      >
+        <IMFontAwesomeIcon icon="fa-duotone fa-arrow-down-up-across-line" />
+      </button>
+      <Menu ref="uploadDownloadMenu" id="upload-download-menu" :model="uploadDownloadItems" popup />
+      <button
+        type="button"
+        class="bar-button"
+        aria-label="Apps"
+        aria-haspopup="true"
         v-tooltip.bottom="'Apps'"
-        icon="fa-regular fa-grid-2"
-        class="p-button-rounded p-button-text p-button-plain p-button-lg p-button-icon-only topbar-end-button"
-        @click="openAppsOverlay"
+        @click="appsMenu.toggle($event)"
         data-testid="apps-button"
-      />
-      <Popover ref="appsOP" class="app-overlay-panel" id="apps-menu">
-        <div class="flex flex-row flex-wrap justify-start gap-2">
-          <template v-for="(item, index) in appItems" v-bind:key="index">
-            <Shortcut :label="item.label" :icon="item.icon" :command="item.command" :color="item.color" :size="item.size" :visible="item.visible" />
-          </template>
+      >
+        <IMFontAwesomeIcon icon="fa-regular fa-grid-2" />
+      </button>
+      <Menu ref="appsMenu" id="apps-menu" :model="appItems" popup />
+      <button
+        type="button"
+        class="bar-button"
+        aria-label="Help"
+        aria-haspopup="true"
+        v-tooltip.bottom="'Help'"
+        @click="helpMenu.toggle($event)"
+        data-testid="help-menu"
+      >
+        <IMFontAwesomeIcon icon="fa-regular fa-circle-question" />
+      </button>
+      <Menu ref="helpMenu" id="help-menu-items" :model="helpItems" popup />
+      <button
+        type="button"
+        class="bar-button"
+        aria-label="Appearance"
+        aria-haspopup="true"
+        v-tooltip.bottom="'Appearance'"
+        @click="appearance.toggle($event)"
+        data-testid="appearance-menu"
+      >
+        <IMFontAwesomeIcon icon="fa-duotone fa-sliders" />
+      </button>
+      <Popover ref="appearance">
+        <div class="flex w-72 flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <span class="text-sm font-semibold">Text size</span>
+            <SelectButton v-model="fontSize" :options="fontSizes" option-label="label" option-value="value" :allow-empty="false" size="small" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-sm font-semibold">Accent colour</span>
+            <div class="flex flex-wrap gap-1">
+              <button
+                v-for="color in primaryColors"
+                :key="color"
+                type="button"
+                class="swatch"
+                :class="{ 'swatch-selected': currentPrimaryColor === color }"
+                :style="{ backgroundColor: 'var(--p-' + color + '-500)' }"
+                :aria-label="color"
+                v-tooltip.top="color"
+                @click="changePrimaryColor(color)"
+              />
+            </div>
+          </div>
+          <label class="flex items-center justify-between">
+            <span class="text-sm font-semibold">Dark mode</span>
+            <ToggleSwitch v-model="darkMode" />
+          </label>
         </div>
       </Popover>
-      <Button
-        v-tooltip.left="'Account'"
-        v-if="!isLoggedIn"
-        icon="fa-duotone fa-user"
-        class="p-button-rounded p-button-text p-button-plain p-button-lg p-button-icon-only topbar-end-button"
-        @click="openUserMenu"
-        aria-haspopup="true"
-        aria-controls="overlay_menu"
-        data-testid="account-menu"
-      />
-      <Button
+      <button
+        v-if="isLoggedIn && isUser(currentUser)"
         id="account-button"
-        v-tooltip.left="'Account'"
-        v-if="isUser(currentUser)"
-        class="p-button-rounded p-button-text p-button-plain p-button-lg p-button-icon-only topbar-end-button"
-        @click="openUserMenu"
+        type="button"
+        class="bar-button"
+        aria-label="Account"
         aria-haspopup="true"
-        aria-controls="overlay_menu"
+        aria-controls="account-menu"
+        @click="userMenu.toggle($event)"
         data-testid="account-menu-logged-in"
       >
-        <img class="avatar-icon" alt="avatar icon" :src="currentUser.avatar" style="min-width: 1.75rem" />
-      </Button>
-      <TieredMenu ref="userMenu" id="account-menu" :model="getItems()" :popup="true">
-        <template #item="{ item, props }">
-          <router-link v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
-            <a v-ripple :href="href" v-bind="props.action" @click="navigate" style="color: var(--p-text-color)">
-              <span :class="item.icon" />
-              <span class="ml-2">{{ item.label }}</span>
-            </a>
-          </router-link>
-          <a v-else-if="item.url" v-ripple :href="item.url" :target="item.target" v-bind="props.action" style="color: var(--p-text-color)">
-            <span :class="item.icon" />
-            <span class="ml-2">{{ item.label }}</span>
-          </a>
-          <div v-else v-ripple @mouseenter="toggleThemesMenu($event, item.key)" :target="item.target" v-bind="props.action" style="color: var(--p-text-color)">
-            <span :class="item.icon" />
-            <span class="ml-2">{{ item.label }} </span>
-            <span v-if="item.key === currentFontSize" class="theme-icon p-menuitem-icon fa-regular fa-check" />
-          </div>
-        </template>
-      </TieredMenu>
+        <img class="avatar" alt="" :src="currentUser.avatar" />
+      </button>
+      <button
+        v-else
+        type="button"
+        class="bar-button"
+        aria-haspopup="true"
+        aria-controls="account-menu"
+        @click="userMenu.toggle($event)"
+        data-testid="account-menu"
+      >
+        <IMFontAwesomeIcon icon="fa-duotone fa-user" />
+        <span>Sign in</span>
+      </button>
+      <Menu ref="userMenu" id="account-menu" :model="userItems" popup />
     </div>
     <Dialog header="Set namespace/package" :visible="showCodeDownload" :modal="true" :closable="false" id="code-download-dialog">
       <div class="flex flex-col gap-2">
@@ -148,193 +137,121 @@
 </template>
 
 <script setup lang="ts">
-import { Ref, computed, onMounted, ref, watch } from "vue";
-
-import { hasRole, isUser } from "@endeavour/vue-library";
-import { AlertDialog } from "@endeavour/vue-library/components";
-import { useChangeFontSize, useChangeThemeOptions } from "@endeavour/vue-library/composables";
-import { presets, primaryColors, surfaceColors } from "@endeavour/vue-library/constants";
-import { FontSize, PrimeVueColors, PrimeVuePresetThemes, UserRole } from "@endeavour/vue-library/enums";
-import { useUserStore } from "@endeavour/vue-library/stores";
-import { useDialogStore } from "@endeavour/vue-library/stores";
-
-import { useCookies } from "@vueuse/integrations";
-import Button from "primevue/button";
-import type { MenuItem } from "primevue/menuitem";
-import { useDialog } from "primevue/usedialog";
-import { useToast } from "primevue/usetoast";
 import { useRouter } from "vue-router";
-
+import { Ref, computed, onMounted, ref } from "vue";
+import { hasRole, isUser } from "@endeavour/vue-library";
+import { AlertDialog, IMFontAwesomeIcon } from "@endeavour/vue-library/components";
+import { useChangeFontSize, useChangeThemeOptions } from "@endeavour/vue-library/composables";
+import { primaryColors } from "@endeavour/vue-library/constants";
+import { FontSize, REPO, UserRole } from "@endeavour/vue-library/enums";
+import { useDialogStore, useUserStore } from "@endeavour/vue-library/stores";
+import type { MenuItem } from "primevue/menuitem";
+import { useToast } from "primevue/usetoast";
 import { useDirectService } from "@/composables/useDirectService";
-import { AuthService, CodeGenService, FilerService } from "@/services";
+import { AuthService, CodeGenService, FilerService, GithubService } from "@/services";
 import { useSharedStore } from "@/stores/sharedStore";
 
-import Shortcut from "../directory/landingPage/Shortcut.vue";
-
-const dynamicDialog = useDialog();
 const router = useRouter();
 const userStore = useUserStore();
 const sharedStore = useSharedStore();
 const dialogStore = useDialogStore();
-const cookies = useCookies();
+const toast = useToast();
+const directService = useDirectService();
+
 const currentUser = computed(() => userStore.currentUser);
 const isLoggedIn = computed(() => userStore.isLoggedIn);
 const isAdmin = computed(() => userStore.isAdmin);
-const currentFontSize = computed(() => userStore.currentFontSize);
-const currentPreset = computed(() => userStore.currentPreset);
+const isDevMode = computed(() => sharedStore.isDevMode);
 const currentPrimaryColor = computed(() => userStore.currentPrimaryColor);
-const currentSurfaceColor = computed(() => userStore.currentSurfaceColor);
-const userDarkMode = computed(() => userStore.darkMode);
-const currentIncludeUserGraph = computed(() => userStore.includeUserGraph);
 
 const { changeFontSize } = useChangeFontSize();
-const { changePreset, changePrimaryColor, changeSurfaceColor, changeDarkMode } = useChangeThemeOptions();
+const { changePrimaryColor, changeDarkMode } = useChangeThemeOptions();
 
 const showCodeDownload = ref(false);
 const namespace = ref();
 const templates: Ref<string[]> = ref([]);
 const template = ref();
-const loginItems: Ref<MenuItem[]> = ref([]);
-const accountItems: Ref<MenuItem[]> = ref([]);
-const uploadDownloadItems: Ref<MenuItem[]> = ref([]);
-const appItems: Ref<{ icon: string; command?: () => void; url?: string; label: string; color: string; size: number; visible?: boolean }[]> = ref([]);
-const themeOptions: Ref<{ primaryColours: PrimeVueColors[]; surfaceColours: PrimeVueColors[]; presets: PrimeVuePresetThemes[] }> = ref({
-  primaryColours: primaryColors,
-  surfaceColours: surfaceColors,
-  presets: presets
-});
-const preset = ref(themeOptions.value.presets[0]);
-const darkMode = ref(false);
-const selectedPrimaryColor = ref(themeOptions.value.primaryColours[0]);
-const selectedSurfaceColor = ref(themeOptions.value.surfaceColours[0]);
-const includeUserGraph = ref(false);
-const hasPermissionDocumentWrite = ref(false);
+const currentVersion: Ref<string | undefined> = ref();
 
-const toast = useToast();
 const uploadDownloadMenu = ref();
-const themesMenu = ref();
-const fontSizeMenu = ref();
+const appsMenu = ref();
+const helpMenu = ref();
+const appearance = ref();
 const userMenu = ref();
-const appsOP = ref();
-const directService = useDirectService();
 
-watch(preset, async newValue => {
-  await changePreset(newValue);
+const fontSizes = [
+  { label: "Small", value: FontSize.SMALL },
+  { label: "Default", value: FontSize.MEDIUM },
+  { label: "Large", value: FontSize.LARGE },
+  { label: "Larger", value: FontSize.XL }
+];
+
+const fontSize = computed({
+  get: () => userStore.currentFontSize,
+  set: value => {
+    if (value) changeFontSize(value);
+  }
+});
+const darkMode = computed({
+  get: () => userStore.darkMode,
+  set: value => {
+    changeDarkMode(value);
+  }
 });
 
-watch(darkMode, async newValue => {
-  await changeDarkMode(newValue);
-});
+const userItems = computed<MenuItem[]>(() =>
+  isLoggedIn.value
+    ? [
+        { label: "My account", icon: "fa-solid fa-fw fa-user", command: () => goToMyProfile() },
+        { label: "Sign out", icon: "fa-solid fa-fw fa-arrow-right-from-bracket", command: () => logout() }
+      ]
+    : [
+        { label: "Sign in", icon: "fa-solid fa-fw fa-user", command: () => AuthService.login() },
+        { label: "Register", icon: "fa-solid fa-fw fa-user-plus", command: () => AuthService.register() }
+      ]
+);
 
-watch(includeUserGraph, async newValue => {
-  userStore.updateIncludeUserGraph(newValue);
-});
+const uploadDownloadItems = computed<MenuItem[]>(() => [
+  { label: "Download changes", icon: "fa-solid fa-fw fa-file-arrow-down", disabled: !isAdmin.value, command: () => downloadChanges() },
+  {
+    label: "Upload document",
+    icon: "fa-solid fa-fw fa-file-arrow-up",
+    disabled: !(isUser(currentUser.value) && hasRole(currentUser.value, UserRole.EDITOR)),
+    command: () => directService.file()
+  },
+  { label: "Download code", icon: "fa-solid fa-fw fa-code", command: () => downloadCode() }
+]);
 
-watch(currentUser, async newValue => {
-  if (newValue) {
-    hasPermissionDocumentWrite.value = hasRole(newValue, UserRole.EDITOR);
-  } else hasPermissionDocumentWrite.value = false;
-});
+const appItems = computed<MenuItem[]>(() => [
+  { label: "Directory", icon: "fa-solid fa-fw fa-folder-open", command: () => router.push({ name: "Directory" }) },
+  { label: "Creator", icon: "fa-solid fa-fw fa-circle-plus", command: () => directService.create() },
+  { label: "Assign UPRN", icon: "fa-solid fa-fw fa-map-location-dot", command: () => directService.uprn() },
+  { label: "Admin toolbox", icon: "fa-solid fa-fw fa-toolbox", visible: isAdmin.value, command: () => router.push({ name: "Admin" }) }
+]);
+
+const helpItems = computed<MenuItem[]>(() => [
+  { label: "Report a bug", icon: "fa-solid fa-fw fa-bug", command: () => router.push({ name: "BugReport" }) },
+  {
+    label: currentVersion.value ? `Release notes (${currentVersion.value})` : "Release notes",
+    icon: "fa-solid fa-fw fa-bullhorn",
+    command: () => sharedStore.updateShowReleaseNotes(true)
+  },
+  { separator: true },
+  { label: "Privacy policy", icon: "fa-solid fa-fw fa-shield-halved", command: () => router.push("/privacy") },
+  { label: "Cookie policy", icon: "fa-solid fa-fw fa-file-lines", command: () => router.push("/cookies") },
+  { label: "SNOMED agreement", icon: "fa-solid fa-fw fa-file-contract", command: () => router.push("/snomedLicense") },
+  { label: "UPRN agreement", icon: "fa-solid fa-fw fa-file-contract", command: () => router.push("/uprn-agreement") },
+  { separator: true },
+  { label: "Cookie settings", icon: "fa-solid fa-fw fa-cookie-bite", command: () => sharedStore.updateShowCookieConsent(true) }
+]);
 
 onMounted(async () => {
-  darkMode.value = userDarkMode.value;
-  includeUserGraph.value = currentIncludeUserGraph.value;
-  if (currentPreset.value) preset.value = currentPreset.value;
-  if (currentPrimaryColor.value) selectedPrimaryColor.value = currentPrimaryColor.value;
-  if (currentSurfaceColor.value) selectedSurfaceColor.value = currentSurfaceColor.value;
-  setUserMenuItems();
-  setAppMenuItems();
-  setUploadDownloadMenuItems();
-  if (isUser(currentUser.value)) {
-    hasPermissionDocumentWrite.value = hasRole(currentUser.value, UserRole.EDITOR);
-  }
+  const latestRelease = await GithubService.getLatestRelease(REPO.IM_DIRECTORY);
+  currentVersion.value = latestRelease?.version;
 });
 
 async function toLandingPage() {
   await router.push("/directory");
-}
-
-function getItems(): MenuItem[] {
-  if (isLoggedIn.value) {
-    return accountItems.value;
-  } else {
-    return loginItems.value;
-  }
-}
-
-function openUserMenu(event: MouseEvent): void {
-  userMenu.value.toggle(event);
-}
-
-function openAppsOverlay(event: MouseEvent) {
-  appsOP.value.toggle(event);
-}
-
-function setUserMenuItems(): void {
-  loginItems.value = [
-    {
-      label: "Login",
-      icon: "fa-solid fa-fw fa-user",
-      command: async () => await AuthService.login()
-    },
-    {
-      label: "Register",
-      icon: "fa-solid fa-fw fa-user-plus",
-      command: async () => await AuthService.register()
-    },
-    {
-      separator: true
-    },
-    {
-      label: "Display settings",
-      icon: "fa-solid fa-fw fa-gear",
-      items: [
-        {
-          key: "fontSize",
-          label: "Change font size",
-          icon: "fa-duotone fa-text-size",
-          items: getFontSizes()
-        },
-        {
-          key: "themes",
-          label: "Change theme",
-          icon: "fa-regular fa-palette"
-        }
-      ]
-    }
-  ];
-  accountItems.value = [
-    {
-      label: "My account",
-      icon: "fa-solid fa-fw fa-user",
-      command: async () => await goToMyProfile()
-    },
-    {
-      label: "Logout",
-      icon: "fa-solid fa-fw fa-arrow-right-from-bracket",
-      command: async () => await logout()
-    },
-    {
-      separator: true
-    },
-    {
-      label: "Display settings",
-      icon: "fa-solid fa-fw fa-gear",
-      items: [
-        {
-          key: "fontSize",
-          label: "Change font size",
-          icon: "fa-duotone fa-text-size",
-          items: getFontSizes()
-        },
-        {
-          key: "themes",
-          label: "Change theme",
-          icon: "fa-regular fa-palette"
-        }
-      ]
-    }
-  ];
 }
 
 async function logout() {
@@ -342,10 +259,10 @@ async function logout() {
     .open(AlertDialog, {
       props: { modal: true, style: { width: "30vw" }, closable: false },
       data: {
-        title: "Confirm logout?",
-        text: "Are you sure you want to logout?",
+        title: "Sign out?",
+        text: "You will need to sign in again to continue.",
         icon: "fa-regular fa-circle-question",
-        confirmButtonText: "Logout",
+        confirmButtonText: "Sign out",
         cancelButtonText: "Cancel"
       }
     })
@@ -359,80 +276,6 @@ async function logout() {
 
 async function goToMyProfile() {
   window.location.href = await AuthService.profileUrl();
-}
-
-function openUploadDownloadMenu(event: MouseEvent): void {
-  uploadDownloadMenu.value.toggle(event);
-}
-function toggleThemesMenu(event: MouseEvent, key: string | undefined) {
-  if (key) {
-    switch (key) {
-      case "themes":
-        if (fontSizeMenu.value && fontSizeMenu.value.visible) fontSizeMenu.value.hide();
-        else themesMenu.value.show(event);
-        break;
-      case "fontSize":
-        if (themesMenu.value.visible) themesMenu.value.hide();
-        break;
-    }
-  }
-}
-
-function setUploadDownloadMenuItems() {
-  uploadDownloadItems.value = [
-    {
-      label: "Upload/Download",
-      icon: "fa-duotone fa-files",
-      items: [
-        {
-          label: "Download changes",
-          icon: "fa-duotone fa-file-arrow-down",
-          disabled: !isAdmin.value,
-          command: () => downloadChanges()
-        },
-        {
-          label: "Upload Document",
-          icon: "fa-duotone fa-file-arrow-up",
-          disabled: !hasPermissionDocumentWrite.value,
-          command: () => directService.file()
-        },
-        {
-          label: "Download Code",
-          icon: "fa-duotone fa-display-code",
-          command: () => downloadCode()
-        }
-      ]
-    }
-  ];
-}
-
-function getFontSizes(): MenuItem[] {
-  return [
-    {
-      key: "12px",
-      label: "Small",
-      icon: "fa-regular fa-a fa-xs",
-      command: async () => await changeFontSize(FontSize.SMALL)
-    },
-    {
-      key: "14px",
-      label: "Medium",
-      icon: "fa-regular fa-a fa-sm",
-      command: async () => await changeFontSize(FontSize.MEDIUM)
-    },
-    {
-      key: "16px",
-      label: "Large",
-      icon: "fa-regular fa-a",
-      command: async () => await changeFontSize(FontSize.LARGE)
-    },
-    {
-      key: "18px",
-      label: "XLarge",
-      icon: "fa-regular fa-a",
-      command: async () => await changeFontSize(FontSize.XL)
-    }
-  ];
 }
 
 async function downloadCode() {
@@ -451,24 +294,6 @@ async function generateAndDownload() {
   link.click();
 }
 
-function setAppMenuItems() {
-  appItems.value = [
-    { label: "Directory", icon: "fa-duotone fa-folder-open", command: () => router.push({ name: "Directory" }), color: "var(--p-blue-500)", size: 2 },
-    { label: "Creator", icon: "fa-duotone fa-circle-plus", command: () => directService.create(), color: "var(--p-orange-500)", size: 2 },
-    { label: "ASSIGN UPRN", icon: "fa-duotone fa-map-location-dot", command: () => directService.uprn(), color: "var(--p-red-500)", size: 2 },
-    // { label: "Workflow", icon: "fa-duotone fa-list-check", command: () => directService.workflow(), color: "var(--p-green-500)", size: 2 }
-    // TODO add when query builder is ready { label: "Query", icon: "fa-solid fa-clipboard-question", command: () => directService.query() }
-    {
-      label: "Admin toolbox",
-      icon: "fa-duotone fa-toolbox",
-      command: () => openAdminToolbox(),
-      color: "var(--p-zinc-500)",
-      size: 2,
-      visible: isAdmin.value
-    }
-  ];
-}
-
 async function downloadChanges() {
   toast.add({ severity: "info", summary: "Preparing download", detail: "Zipping delta files for download...", life: 3000 });
   try {
@@ -483,110 +308,120 @@ async function downloadChanges() {
     toast.add({ severity: "error", summary: "Download failed", detail: "File location not found, unable to download deltas", life: 3000 });
   }
 }
-
-async function openAdminToolbox() {
-  await router.push({ name: "Admin" });
-}
 </script>
 
 <style scoped>
-.im-logo {
-  cursor: pointer;
-  margin: 0 0.5rem;
-  width: 2.25rem;
-}
-
 #topbar {
-  min-height: 3.5rem;
-  height: 3.5rem;
   display: flex;
-  flex-flow: row nowrap;
-  justify-content: flex-start;
+  flex: none;
   align-items: center;
-  border-bottom: 1px solid var(--p-content-border-color);
+  gap: 1rem;
+  height: 3.25rem;
+  padding: 0 0.75rem;
+  background: var(--p-slate-900);
+  color: var(--p-slate-200);
+  border-bottom: 1px solid var(--p-slate-800);
 }
 
 #topbar-start {
-  height: inherit;
-  flex: 0 0 auto;
-  display: flex;
-  flex-flow: row;
-  justify-content: center;
-  align-items: center;
+  flex: none;
 }
 
 #topbar-content {
-  height: inherit;
+  height: 100%;
   flex: 1 1 auto;
   display: flex;
-  flex-flow: row nowrap;
+  min-width: 0;
   overflow: auto;
-  width: 100%;
 }
 
 .topbar-end {
-  height: inherit;
-  flex: 0 1 auto;
-  justify-self: end;
   display: flex;
-  flex-flow: row nowrap;
-  justify-content: flex-end;
+  flex: none;
   align-items: center;
-  padding: 0 0.5rem 0 0;
   gap: 0.25rem;
-  flex-shrink: 0;
 }
 
-.font-size-row {
-  display: flex;
-  flex-flow: row;
-  justify-content: flex-start;
+.brand,
+.bar-button,
+.env-badge {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 30px;
   cursor: pointer;
 }
 
-.theme-icon {
-  margin-left: 1rem;
-  display: flex;
-  flex-flow: row;
+.brand {
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.im-logo {
+  padding: 2px;
+  border-radius: 50%;
+  background: white;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.bar-button {
   justify-content: center;
-  align-items: center;
-  padding: 0.125rem 0;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--p-border-radius-md);
 }
 
-.topbar-end-button:hover {
-  background-color: var(--p-text-color) !important;
-  color: var(--p-content-background) !important;
+.bar-button:hover {
+  background: var(--p-slate-800);
+  color: white;
 }
 
-.app-overlay-panel {
-  z-index: 1;
+.avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
 }
 
-#themes-menu {
-  overflow: auto;
+.env-badge {
+  margin-right: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--p-amber-400);
+  border-radius: var(--p-border-radius-md);
+  color: var(--p-amber-300);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
-.theme-container {
-  display: flex;
-  flex-flow: column nowrap;
-  width: 19rem;
+.swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-.color-picker {
-  display: flex;
-  flex-flow: row wrap;
-  gap: 0.25rem;
+.swatch-selected {
+  outline: 2px solid var(--p-text-color);
+  outline-offset: 1px;
+}
+</style>
+
+<!-- Content slotted into the dark bar by each view -->
+<!-- eslint-disable-next-line vue-scoped-css/enforce-style-type -->
+<style>
+#topbar #topbar-content .title {
+  font-size: 1.0625rem;
+  white-space: nowrap;
 }
 
-.round-button {
-  height: 2rem;
-  width: 2rem;
+#topbar #topbar-content .p-button-text {
+  color: var(--p-slate-200);
 }
 
-.filter-text {
-  font-size: 0.8em;
+#topbar #topbar-content .p-button-text:hover {
+  background: var(--p-slate-800);
+  color: white;
 }
 </style>

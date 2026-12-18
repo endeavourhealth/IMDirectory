@@ -1,23 +1,23 @@
-# Footer Bar
+# Help menu
 
-This specification describes the footer bar functionality of IMDirectory.
+This specification describes the help menu links of IMDirectory.
 
 * Open IMDirectory
 
 ## Privacy Policy
-* Click footer link "Privacy policy"
+* Click help menu link "Privacy policy"
 * Title "Privacy policy" is displayed
 
 ## Cookie Policy
-* Click footer link "Cookie policy"
+* Click help menu link "Cookie policy"
 * Title "Cookies" is displayed
 
 ## SNOMED Agreement
-* Click footer link "Snomed agreement"
+* Click help menu link "SNOMED agreement"
 * Title "SNOMED" is displayed
 
 ## UPRN Agreement
-* Click footer link "Uprn agreement"
+* Click help menu link "UPRN agreement"
 * Title "UPRN" is displayed
 
 ## Cookie Settings

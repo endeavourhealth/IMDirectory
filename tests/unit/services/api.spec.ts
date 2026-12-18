@@ -44,7 +44,7 @@ describe("api error handling", () => {
     userStore.isLoggedIn = false;
     getIsCurrentUser.mockResolvedValue(false);
     await respondWith(error(403, { response: { status: 403 } }));
-    expect(showError).toHaveBeenCalledWith("Access denied", "Login required for partial.");
+    expect(showError).toHaveBeenCalledWith("Access denied", "Sign in required for partial.");
     expect(login).toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
   });

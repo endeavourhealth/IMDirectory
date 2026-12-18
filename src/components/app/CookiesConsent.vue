@@ -8,7 +8,7 @@
     :showCloseIcon="false"
     :visible="!cookiesEssentialAccepted || showCookieConsent"
     position="left"
-    style="width: 40%"
+    style="width: 32rem"
   >
     <h1>Our use of cookies</h1>
     <p>We use necessary cookies to make this site work.</p>

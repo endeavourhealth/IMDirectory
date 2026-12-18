@@ -5,7 +5,8 @@
         <Button
           v-for="(paramTemplate, bIdx) of template[IM.PARAMETER_TEMPLATE]"
           :label="'Get ' + paramTemplate[RDFS.LABEL]"
-          severity="info"
+          severity="secondary"
+          outlined
           @click="onClick(template[IM.FUNCTION_DEFINITION]?.[0]?.iri, paramTemplate[SHACL.ORDER], paramTemplate[IM.VALUE_TEMPLATE])"
           v-bind:key="bIdx"
         />

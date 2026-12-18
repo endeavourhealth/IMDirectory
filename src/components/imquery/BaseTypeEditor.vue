@@ -122,9 +122,9 @@ async function updateBaseType(newBaseType?: SearchResultSummary) {
   box-sizing: border-box;
   min-width: 0;
   padding: 0.5rem;
-  border: #488bc230 1px solid;
+  border: var(--builder-border) 1px solid;
   border-radius: 5px;
-  background-color: #488bc210;
+  background-color: var(--builder-bg);
   margin: 0.5rem;
   font-size: 1rem;
 }

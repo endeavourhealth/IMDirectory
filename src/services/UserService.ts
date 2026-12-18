@@ -2,7 +2,6 @@ import { PrimeVueColors, PrimeVuePresetThemes } from "@endeavour/vue-library/enu
 import { parseApiResponse } from "@endeavour/vue-library/helpers";
 import type { RecentActivityItemDto } from "@endeavour/vue-library/models";
 import { NamespacePermission, User, UserSchema } from "@endeavour/vue-library/models";
-
 import Env from "./Env";
 import api from "./api";
 
@@ -44,10 +43,6 @@ const UserService = {
   async updateUserNamespaces(namespaces: NamespacePermission[]): Promise<User> {
     const result = await api.post(API_URL + "/namespaces", namespaces);
     return parseApiResponse(result, UserSchema);
-  },
-
-  async updateEmailVerified(verified: boolean): Promise<void> {
-    return await api.post(Env.API + "api/cognito/updateEmailVerified", { value: verified });
   }
 };
 

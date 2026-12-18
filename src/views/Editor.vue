@@ -24,10 +24,11 @@
             <SideBar :editorEntity="editorEntity" />
           </div>
           <Button
+            severity="secondary"
+            outlined
             :label="showSidebar ? 'hide sidebar' : 'show sidebar'"
             class="p-button-rounded p-button-outlined sidebar-toggle absolute h-fit min-w-fit"
             data-testid="show-sidebar-button"
-            severity="info"
             @click="onShowSidebar"
           />
         </div>
@@ -492,7 +493,7 @@ async function closeEditor() {
 
 .entity-name {
   margin-left: 0.5rem;
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

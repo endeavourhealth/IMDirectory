@@ -54,13 +54,13 @@ function showReleaseNotes() {
 }
 
 .banner-text {
-  color: var(--p-text-color);
-  font-size: 1rem;
+  color: var(--p-primary-contrast-color);
+  font-size: 0.875rem;
 }
 
 .release-notes-link {
   font-weight: bold;
-  color: var(--p-text-color);
+  color: var(--p-primary-contrast-color);
   cursor: pointer;
 }
 
@@ -72,11 +72,11 @@ function showReleaseNotes() {
   flex: 0 0 auto;
   height: 2rem !important;
   width: 2rem !important;
-  color: var(--p-text-color);
+  color: var(--p-primary-contrast-color);
 }
 
 .close-button:hover {
   color: var(--p-primary-color) !important;
-  background-color: var(--p-text-color) !important;
+  background-color: var(--p-primary-contrast-color) !important;
 }
 </style>

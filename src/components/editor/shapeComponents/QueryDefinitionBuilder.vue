@@ -177,7 +177,7 @@ function updateQueryDefinition(test: any) {
 
 .query-editor {
   overflow-y: auto;
-  border: 1px solid;
+  border: 1px solid var(--p-content-border-color);
   background-color: var(--p-default);
   border-radius: var(--p-content-border-radius);
 }

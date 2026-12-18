@@ -22,7 +22,7 @@ step("URL contains <text>", async text => {
 });
 
 step("Confirm dialog", async () => {
-  const popup = pw.page.locator(".alert-dialog").locator("button").filter({ hasText: "Logout" });
+  const popup = pw.page.locator(".alert-dialog").locator("button").filter({ hasText: "Sign out" });
   await popup.waitFor({ state: "visible" });
   await popup.click();
 });
@@ -30,5 +30,5 @@ step("Confirm dialog", async () => {
 step("Login button is displayed", async () => {
   await pw.page.waitForSelector('[data-testid="account-menu"]');
   await pw.page.locator('[data-testid="account-menu"]').click();
-  await pw.page.locator("#account-menu").locator("span").filter({ hasText: "Login" }).waitFor({ state: "visible" });
+  await pw.page.locator("#account-menu").locator("span").filter({ hasText: "Sign in" }).waitFor({ state: "visible" });
 });
