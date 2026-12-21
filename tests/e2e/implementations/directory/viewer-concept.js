@@ -85,8 +85,9 @@ step("Details container has no expanded nodes", async () => {
 });
 
 step("Click tab <text>", async text => {
-  await pw.page.locator(".p-tablist-tab-list >> .p-tab").filter({ hasText: text }).click();
-  await pw.page.waitForLoadState("networkidle");
+  const tab = await pw.page.locator(".p-tablist-tab-list .p-tab").filter({ hasText: text });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
 });
 
 step("Terms table has rows", async () => {

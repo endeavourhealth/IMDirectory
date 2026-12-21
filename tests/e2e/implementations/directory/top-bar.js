@@ -15,7 +15,6 @@ step("Click account menu", async () => {
 
 step("Click <text> in account menu", async text => {
   await pw.page.locator("#account-menu").locator("span").filter({ hasText: text }).click();
-  await pw.page.waitForLoadState("networkidle");
 });
 
 step("URL contains <text>", async text => {
