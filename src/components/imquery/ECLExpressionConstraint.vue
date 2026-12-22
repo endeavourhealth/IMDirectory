@@ -65,7 +65,7 @@
     </div>
   </div>
   <div v-else class="expression-constraint" @dragover="onDragOver($event, 'Match')" @drop="onDrop($event, match, parent, index, 'Match')">
-    <div class="flex items-center">
+    <div class="flex items-start">
       <Button
         draggable="true"
         icon="drag-icon fa-solid fa-grip-vertical"
@@ -76,7 +76,7 @@
       />
     </div>
 
-    <div v-if="parentOperator" class="flex shrink-0 flex-row items-center gap-1">
+    <div v-if="parentOperator" class="flex shrink-0 flex-row items-start gap-1">
       <div>
         <Select
           :class="'operator-selector'"

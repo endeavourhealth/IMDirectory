@@ -68,12 +68,9 @@
 </template>
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-
 import { Bool, DisplayMode } from "@endeavour/vue-library/enums";
 import { Node, Query, QuerySchema, Where } from "@endeavour/vue-library/models";
-
 import Button from "primevue/button";
-
 import BooleanReturnEditor from "@/components/imquery/BooleanReturnEditor.vue";
 import RoleGroup from "@/components/imquery/RoleGroup.vue";
 import { onDragEnd, onDragOver, onDragStart, onDrop } from "@/composables/useDragContext";

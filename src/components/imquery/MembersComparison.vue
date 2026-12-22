@@ -58,8 +58,8 @@
             scrollHeight="60vh"
             scrollable
             showGridlines
-            @row-click="onRowClick"
             @sort="onSort"
+            @row-click="onRowClick"
           >
             <template #empty>{{ panel.emptyMessage }}</template>
             <Column header="" style="width: 2.5rem">
@@ -215,7 +215,7 @@ async function loadMembers(): Promise<void> {
   loading.value = true;
   loadError.value = "";
   try {
-    const request = { query: props.query, includeInactive: includeInactive.value, schemeFilter: coreSchemes.value } as ECLQueryRequest;
+    const request = { query: props.query, includeInactive: includeInactive.value } as ECLQueryRequest;
     const [current, updated] = await Promise.all([
       SetService.getCurrentMembers(props.setIri, includeInactive.value, thisController),
       SetService.getMembersFromQuery(request, thisController)
