@@ -18,8 +18,6 @@ declare module 'vue' {
     AdminToolboxGithubUpdateConfig: typeof import('./src/components/adminToolbox/github/UpdateConfig.vue')['default']
     AdminToolboxHome: typeof import('./src/components/adminToolbox/Home.vue')['default']
     AppCookiesConsent: typeof import('./src/components/app/CookiesConsent.vue')['default']
-    AppDevBanner: typeof import('./src/components/app/DevBanner.vue')['default']
-    AppFooterBar: typeof import('./src/components/app/FooterBar.vue')['default']
     AppReleaseBannerBar: typeof import('./src/components/app/ReleaseBannerBar.vue')['default']
     AppReleaseNotes: typeof import('./src/components/app/ReleaseNotes.vue')['default']
     AppSnomedConsent: typeof import('./src/components/app/SnomedConsent.vue')['default']

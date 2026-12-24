@@ -7,6 +7,7 @@ import { AuthService, SecurityService } from "@/services";
 
 import { setBrowserTabTitles } from "./methods/browserTabTitles";
 import { endRouterLoading, startRouterLoading } from "./methods/loading";
+import { resolveUser } from "./methods/loadUser";
 import { requiresAuthGuard, requiresOrganisation, requiresReAuth, requiresRole, requiresSnomedLicense, requiresUprnAgreement } from "./methods/metaGuards";
 import {
   creatorSaveChangesWarning,
@@ -32,6 +33,8 @@ const router = createRouter({
 router.beforeEach(async (to, from) => {
   startRouterLoading(routes, to, from);
   const iri = to.params.selectedIri;
+  const redirect = await resolveUser(to, from);
+  if (redirect) return redirect;
   let routedByGuard: boolean;
   routedByGuard = await requiresAuthGuard(to, from, router);
   if (routedByGuard) return false;

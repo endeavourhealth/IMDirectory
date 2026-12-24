@@ -160,10 +160,6 @@ function editMatchClause() {
 
 <style scoped>
 
-button:active {
-  background-color: #d6d6d6;
-}
-
 ::v-deep(.operator-selector .p-select-label) {
   font-size: 0.85rem;
   padding-right: 0;

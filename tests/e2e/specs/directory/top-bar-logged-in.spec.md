@@ -11,5 +11,5 @@ This specification describes the top bar functionality for logged-in users in IM
 
 ## Can route to logout
 * Click account menu
-* Click "Logout" in account menu
+* Click "Sign out" in account menu
 * Confirm dialog

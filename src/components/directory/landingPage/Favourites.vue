@@ -5,7 +5,15 @@
   <div v-else class="favourites-container">
     <div class="flex flex-row flex-nowrap items-center justify-between">
       <span class="title"> Favourites </span>
-      <Button @click="confirmClearFavourites" label="Clear favourites" :disabled="!favourites.length" data-testid="clear-favourites-button" />
+      <Button
+        @click="confirmClearFavourites"
+        label="Clear favourites"
+        severity="secondary"
+        outlined
+        size="small"
+        :disabled="!favourites.length"
+        data-testid="clear-favourites-button"
+      />
     </div>
     <div class="datatable-container">
       <DataTable
@@ -18,7 +26,7 @@
         scrollHeight="flex"
         class="p-datatable-sm favourites-datatable"
       >
-        <template #empty>{{ !currentUser ? "Login to add favourites" : "No favourites" }}</template>
+        <template #empty>{{ !currentUser ? "Sign in to add favourites" : "No favourites" }}</template>
         <Column field="name" header="Name">
           <template #body="{ data }: { data: ExtendedSearchResultSummary }">
             <div class="favourite-name-icon-container">
@@ -82,9 +90,10 @@ const userStore = useUserStore();
 const userFavourites = computed(() => userStore.favourites);
 const currentUser = computed(() => userStore.currentUser);
 
-const selected: Ref<ExtendedSearchResultSummary> = ref({} as ExtendedSearchResultSummary);
+const selected: Ref<ExtendedSearchResultSummary | undefined> = ref();
 const favourites: Ref<ExtendedSearchResultSummary[]> = ref([]);
 const loading: Ref<boolean> = ref(false);
+let removingMissing = false;
 
 watch(
   () => cloneDeep(userFavourites.value),
@@ -115,19 +124,31 @@ async function getFavouritesDetails() {
   }
   const temp: ExtendedSearchResultSummary[] = [];
   for (const result of results) {
-    const clone: ExtendedSearchResultSummary = {} as ExtendedSearchResultSummary;
-    if (result && isObjectHasKeys(result, [RDF.TYPE, RDFS.LABEL, "iri"])) {
-      if (isString(result.iri)) clone.iri = result.iri;
-      if (isString(result[RDFS.LABEL])) clone.name = result[RDFS.LABEL];
-      if (isArrayOf(result[RDF.TYPE], isTTIriRef)) {
-        clone.typeNames = result[RDF.TYPE].map((type: TTIriRef) => type.name).join(", ");
-        clone.icon = getFAIconFromType(result[RDF.TYPE]);
-        clone.color = "color:" + getColourFromType(result[RDF.TYPE]);
-      }
+    // Hide favourites that no longer exist (no iri or label), rather than show a row that leads to an error page
+    if (!isString(result?.iri) || !isString(result[RDFS.LABEL])) continue;
+    const clone: ExtendedSearchResultSummary = { iri: result.iri, name: result[RDFS.LABEL] } as ExtendedSearchResultSummary;
+    if (isArrayOf(result[RDF.TYPE], isTTIriRef)) {
+      clone.typeNames = result[RDF.TYPE].map((type: TTIriRef) => type.name).join(", ");
+      clone.icon = getFAIconFromType(result[RDF.TYPE]);
+      clone.color = "color:" + getColourFromType(result[RDF.TYPE]);
     }
     temp.push(clone);
   }
   favourites.value = temp;
+  await removeMissingFavourites(new Set(temp.map(f => f.iri)));
+}
+
+// Favourites that no longer exist are dropped from the user's saved list (only when the lookup returned something, so a failed request never wipes them)
+async function removeMissingFavourites(found: Set<string>) {
+  if (!currentUser.value || removingMissing) return;
+  const missing = userFavourites.value.filter(iri => !found.has(iri));
+  if (!missing.length) return;
+  removingMissing = true;
+  try {
+    for (const iri of missing) await userStore.updateFavourites(iri, UserService);
+  } finally {
+    removingMissing = false;
+  }
 }
 
 function confirmClearFavourites() {
@@ -169,7 +190,8 @@ async function clearFavourites() {
   width: 100%;
   flex-flow: column nowrap;
   overflow: auto;
-  padding: 1rem;
+  padding: 0.75rem 1rem;
+  gap: 0.5rem;
 }
 
 .datatable-container {
@@ -178,9 +200,8 @@ async function clearFavourites() {
 }
 
 .title {
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
 }
 
 .recent-icon {

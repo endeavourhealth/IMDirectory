@@ -3,9 +3,9 @@
 const assert = require("node:assert");
 const { pw } = require("../playwright");
 
-step("Click footer link <text>", async text => {
-  await pw.page.waitForSelector("#footer-bar");
-  await pw.page.locator(".footer-link").filter({ hasText: text }).click();
+step("Click help menu link <text>", async text => {
+  await pw.page.locator('[data-testid="help-menu"]').click();
+  await pw.page.locator("#help-menu-items").locator("span").filter({ hasText: text }).click();
 });
 
 step("Title <text> is displayed", async text => {
@@ -15,8 +15,8 @@ step("Title <text> is displayed", async text => {
 });
 
 step("Click cookie settings button", async () => {
-  await pw.page.waitForSelector("#footer-bar");
-  await pw.page.locator('[data-testid="cookie-settings-button"]').click();
+  await pw.page.locator('[data-testid="help-menu"]').click();
+  await pw.page.locator("#help-menu-items").locator("span").filter({ hasText: "Cookie settings" }).click();
 });
 
 step("Cookie settings drawer is displayed", async () => {

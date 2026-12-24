@@ -5,7 +5,7 @@
       <span v-if="showRequired" class="required">*</span>
     </div>
     <Textarea
-      class="p-inputtext-lg input-html"
+      class="input-html"
       :class="invalid && showValidation && 'invalid'"
       v-model="userInput"
       data-testid="html-input"

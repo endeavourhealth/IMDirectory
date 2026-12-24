@@ -1,7 +1,7 @@
 <template>
   <div class="value-container">
     <Select
-      style="width: 4.5rem; min-height: 2.3rem"
+      style="width: 4.5rem"
       v-model="valueConstraintOperator"
       :options="ConstraintOperatorOptions"
       option-label="label"
@@ -37,23 +37,10 @@
       icon="fa-solid fa-plus"
       label="Add value"
       data-testid="add-refinement-button"
-      :severity="hoverAddValue ? 'success' : 'secondary'"
-      :outlined="!hoverAddValue"
-      :class="!hoverAddValue && 'hover-button'"
-      @click="addValue()"
-      @mouseover="hoverAddValue = true"
-      @mouseout="hoverAddValue = false"
+      severity="secondary"
+      outlined
     />
-    <Button
-      @click.stop="deleteValue"
-      class="builder-button"
-      :severity="hoverDeleteValue ? 'danger' : 'secondary'"
-      :outlined="!hoverDeleteValue"
-      :class="!hoverDeleteValue && 'hover-button'"
-      icon="fa-solid fa-trash"
-      @mouseover="hoverDeleteValue = true"
-      @mouseout="hoverDeleteValue = false"
-    />
+    <Button v-tooltip="'Remove value'" aria-label="Remove value" icon="fa-solid fa-xmark" severity="secondary" text @click.stop="deleteValue" />
     <ProgressSpinner v-if="loadingValue" class="loading-icon" stroke-width="8" />
   </div>
 </template>
@@ -82,7 +69,6 @@ const where = defineModel<Where>("where", { default: () => ({}) });
 const node = defineModel<Node>("node", { default: () => ({}) });
 const emit = defineEmits(["deleteProperty"]);
 const valueConstraintOperator: Ref<string | undefined> = ref<"<<">();
-const hoverAddValue = ref(false);
 const loadingValue = ref(true);
 const imQueryForValueSearch: Ref<QueryRequest | undefined> = ref();
 const valueTreeRoots: Ref<string[] | undefined> = ref();
@@ -90,7 +76,6 @@ const selectedValue: Ref<SearchResultSummary> = ref({ iri: node.value.iri, name:
 const forceValidation = inject("forceValidation") as Ref<boolean>;
 const toast = useToast();
 const allowableRanges: Ref<TTIriRef[]> = ref([]);
-const hoverDeleteValue = ref(false);
 const hasFocus = computed(() => {
   return !!where.value.iri;
 });
@@ -214,15 +199,12 @@ async function updateValueTreeRoots(): Promise<string[]> {
   flex: 1 0 0;
   flex-flow: row nowrap;
   overflow: auto;
-  align-items: flex-end;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .value-text-container {
   flex: 1 1 0%;
   width: 100%;
-}
-
-.builder-button {
-  width: 2rem;
 }
 </style>

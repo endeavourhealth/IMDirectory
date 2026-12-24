@@ -20,9 +20,9 @@ body {
   min-height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  background-color: var(--ground-background);
+  background-color: var(--p-content-background);
   font-weight: normal;
-  color: var(--text-color);
+  color: var(--p-text-color);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -32,7 +32,7 @@ body {
 }
 
 :root {
-  --imquery-editor-background-color: #6bb28c10;
-  --imquery-editor-border-color: #6bb28c30;
-  --imquery-editor-hover-border-color: #6bb28c;
+  --imquery-editor-background-color: var(--builder-bg);
+  --imquery-editor-border-color: var(--builder-border);
+  --imquery-editor-hover-border-color: var(--p-primary-color);
 }

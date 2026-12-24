@@ -352,7 +352,7 @@ function cancelEdit() {
   height: 5rem;
 }
 .title {
-  font-size: 2rem;
+  font-size: 1.25rem;
 }
 
 .other-container {

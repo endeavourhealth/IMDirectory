@@ -75,6 +75,21 @@
         @dragstart="onDragStart(match, parent, index, 'Match')"
       />
     </div>
+    <div v-if="canCheck" class="group-checkbox">
+      <Checkbox
+        v-model="subgroupCheck"
+        v-tooltip="`Select to add to a ${subOperator} subgroup`"
+        :inputId="'group' + index"
+        binary
+        data-testid="group-checkbox"
+        name="Group"
+        @update:modelValue="onCheckGroupChange"
+      />
+      <Button v-if="canSubGroup" v-tooltip="`Click to create ${subOperator} subgroup from checked entries`" label="{}" text @click.stop="createSubgroup()" />
+    </div>
+    <div v-else-if="canUngroup">
+      <Button v-tooltip="`Click to revert to  ${subOperator}`" label="}{" text @click.stop="ungroup()" />
+    </div>
 
     <div v-if="parentOperator" class="flex shrink-0 flex-row items-start gap-1">
       <div>
@@ -115,28 +130,6 @@
 
     <div v-if="match.is">
       <div class="instance-of">
-        <div v-if="canCheck" class="group-checkbox">
-          <Checkbox
-            v-model="subgroupCheck"
-            v-tooltip="`Select to add to a ${subOperator} subgroup`"
-            :inputId="'group' + index"
-            binary
-            data-testid="group-checkbox"
-            name="Group"
-            @update:modelValue="onCheckGroupChange"
-          />
-          <Button
-            v-if="canSubGroup"
-            v-tooltip="`Click to create ${subOperator} subgroup from checked entries`"
-            label="{}"
-            text
-            @click.stop="createSubgroup()"
-          />
-        </div>
-        <div v-else-if="canUngroup">
-          <Button v-tooltip="`Click to revert to  ${subOperator}`" label="}{" text @click.stop="ungroup()" />
-        </div>
-
         <div class="concept-selector-container">
           <div v-if="listMode" class="is-list">
             <Select
@@ -671,8 +664,9 @@ async function updateQueryForPropertySearch() {
 .group-checkbox {
   display: flex;
   flex-flow: column nowrap;
-  justify-content: center;
-  align-items: center;
+  padding-top: 0.5rem;
+
+  align-items: start;
 }
 .group-checkbox label {
   font-size: 1rem;

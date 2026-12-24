@@ -48,17 +48,17 @@
         <Button
           v-if="!column.semanticMap"
           :label="column.iri || column.nodeRef ? '' : 'Select property'"
-          class="add-button"
+          class="add-button" severity="secondary" outlined
           icon="fa-solid fa-tree"
           size="small"
           text
           @click="openPropertySelector"
         />
-        <Button v-if="!column.semanticMap" class="add-button" icon="fa-solid fa-check" label="Add truth value" size="small" text @click="addTruthValue" />
+        <Button v-if="!column.semanticMap" class="add-button" severity="secondary" outlined icon="fa-solid fa-check" label="Add truth value" size="small" text @click="addTruthValue" />
 
         <Button
           v-if="!column.case && !column.semanticMap"
-          class="add-button"
+          class="add-button" severity="secondary" outlined
           icon="fa-solid fa-code-branch"
           label="or Add conditional values (case)"
           size="small"
@@ -343,26 +343,14 @@ async function showInvalid(match: Query, text: string) {
 .as-editor {
   width: 15rem;
 }
-.add-button,
-.delete-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus,
 .map-selector:hover {
-  background-color: #a5d6a7;
+  background-color: var(--builder-active);
 }
 .map-selector {
   padding-left: 2rem;
   width: 30rem;
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
+  color: var(--p-text-color); /* text */
+  background-color: var(--builder-chip-bg); /* greyish default */
 }
 .case-value {
   width: 10rem;

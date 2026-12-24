@@ -59,7 +59,7 @@
             :options="PlainConstraintOperatorOptions"
             option-label="label"
             option-value="value"
-            style="width: 10.5rem; min-height: 2.3rem"
+            style="width: 9rem"
             @update:modelValue="(val: string) => setConstraintOperator(node, val)"
           >
             <template #value="slotProps">
@@ -75,10 +75,10 @@
           </Select>
         </div>
         <div>
-          <Button class="delete-button" icon="fa-solid fa-trash" @click.stop="deleteNode(index)" />
+          <Button class="delete-button" severity="danger" text size="small" icon="fa-solid fa-trash" @click.stop="deleteNode(index)" />
         </div>
         <div v-if="index === property.is.length - 1 && property.is[index].iri">
-          <Button class="add-button" data-testid="add-clause-button" icon="fa-solid fa-plus" label="Add concept" type="button" @click="addConcept" />
+          <Button class="add-button" severity="secondary" outlined size="small" data-testid="add-clause-button" icon="fa-solid fa-plus" label="Add concept" type="button" @click="addConcept" />
         </div>
         <div v-else>
           <Button :severity="'secondary'" class="pointer-events-none invisible" disabled style="width: 8.5rem; height: 2.3rem; padding: 0" />
@@ -219,24 +219,6 @@ function updateIsIri(node: Node) {
 </script>
 
 <style lang="scss" scoped>
-.add-button,
-.delete-button {
-  color: #444444; /* text */
-  background-color: #f0f0f0; /* greyish default */
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.add-button:hover,
-.add-button:focus {
-  background-color: #a5d6a7;
-}
-.delete-button:hover,
-.delete-button:focus {
-  background-color: red;
-}
 .set-container {
   flex: 1 0 0;
   display: flex;
@@ -258,14 +240,14 @@ function updateIsIri(node: Node) {
 }
 .auto-complete-container {
   flex: 1 1 0;
-  min-width: 40rem;
+  min-width: 0;
 }
 
 .sync-warning {
   color: var(--p-black-500) !important;
 }
 .set-member-container {
-  min-width: 84rem;
+  min-width: 0;
 }
 .node-inclusion {
   width: 8.5rem;
@@ -276,11 +258,11 @@ function updateIsIri(node: Node) {
   min-height: 2.3rem;
 }
 .node-display {
-  min-width: 80rem;
+  min-width: 0;
 }
 .selected-member-container {
   display: flex;
   flex-flow: row nowrap;
-  min-width: 80rem;
+  min-width: 0;
 }
 </style>

@@ -4,7 +4,7 @@
       <span v-if="shape.showTitle">{{ shape.name }}</span>
       <span v-if="showRequired" class="required">*</span>
     </div>
-    <InputNumber v-model="userInput" class="p-inputtext-lg input-text" data-testid="text-input" />
+    <InputNumber v-model="userInput" class="input-text" data-testid="text-input" />
     <small v-if="invalid && showValidation" class="validate-error">{{ validationErrorMessage }}</small>
   </div>
 </template>

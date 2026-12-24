@@ -43,8 +43,11 @@
     </div>
     <div v-if="!rootBool && parent" class="sub-group-button flex items-center">
       <Button
-        :label="removeLabel"
-        :severity="'secondary'"
+        v-tooltip="removeLabel"
+        label="Ungroup"
+        severity="secondary"
+        size="small"
+        text
         data-testid="add-bool-concept-button"
         icon="fa-solid fa-xmark-circle"
         type="button"
@@ -182,8 +185,9 @@ function mouseout(event: any) {
   display: flex;
   width: 99%;
   flex-direction: row;
-  background-color: #eeeeee;
-  margin: 0.5rem;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.25rem 0.5rem;
   font-size: 1rem;
 }
 
@@ -237,13 +241,13 @@ function mouseout(event: any) {
 }
 
 .and {
-  color: #707824;
+  color: var(--p-primary-color);
   font-style: italic;
   padding-right: 0.3rem;
 }
 
 .with {
-  color: #707824;
+  color: var(--p-primary-color);
   font-style: italic;
   padding-right: 0.3rem;
 }

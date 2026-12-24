@@ -19,7 +19,7 @@
           v-model="userInput"
           :class="invalid && showValidation && 'invalid'"
           :disabled="disableCodeEdit"
-          class="p-inputtext-lg input-text"
+          class="input-text"
           data-testid="iri-builder-input"
           type="text"
           @blur="handleBlur"
@@ -281,14 +281,13 @@ async function handleBlur() {
   width: 100%;
   display: flex;
   flex-flow: row nowrap;
+  gap: 0.25rem;
 }
 .dropdown {
   width: 40%;
 }
 
-.dropdown:deep(.p-inputtext) {
-  padding-top: 0.7rem;
-  width: 100%;
+.dropdown:deep(.p-select-label) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -307,7 +306,7 @@ async function handleBlur() {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
-  padding: 0.625rem 0.625rem;
+  padding: 0.375rem 0.625rem;
   border: 1px solid var(--p-textarea-border-color);
   border-radius: var(--p-textarea-border-radius);
 }

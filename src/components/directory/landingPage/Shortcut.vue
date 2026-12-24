@@ -6,10 +6,10 @@
         class="shortcut-icon"
         :icon="icon"
         :size="getIconSize(size)"
-        :style="'color:' + color + ';width: ' + (size + 2) + 'rem'"
+        :style="'color:' + color"
       />
       <img v-else :src="icon" alt="link-image" class="shortcut-image" :style="'height:' + size + 'rem;width:' + (size + 1) + 'rem'" />
-      <p v-tooltip.bottom="{ value: label }" class="label" :style="'width:' + (size + 2) + 'rem'">{{ label }}</p>
+      <p v-tooltip.bottom="{ value: label }" class="label">{{ label }}</p>
     </Button>
     <Button v-if="command" link as="a" class="shortcut-container command-shortcut" @click="command()">
       <IMFontAwesomeIcon
@@ -17,10 +17,10 @@
         class="shortcut-icon"
         :icon="icon"
         :size="getIconSize(size)"
-        :style="'color:' + color + ';width:' + (size + 3) + 'rem'"
+        :style="'color:' + color"
       />
       <img v-else :src="icon" alt="link-image" class="shortcut-image" :style="'height:' + size + 'rem;' + 'width:' + (size + 1) + 'rem'" />
-      <p v-tooltip.bottom="{ value: label }" class="label" :style="'width:' + (size + 2) + 'rem'">{{ label }}</p>
+      <p v-tooltip.bottom="{ value: label }" class="label">{{ label }}</p>
     </Button>
   </div>
 </template>
@@ -75,8 +75,20 @@ function getIconSize(size: number): "1x" | "2x" | "3x" | "4x" | "5x" | "6x" | "7
 .shortcut-container {
   display: flex;
   flex-flow: column nowrap;
-  flex-basis: auto;
   align-items: center;
+  gap: 0.25rem;
+  width: 8rem;
+  height: 100%;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+  color: var(--p-text-color);
+  text-decoration: none;
+}
+
+.shortcut-container:hover {
+  border-color: var(--p-primary-color);
+  background: var(--p-content-hover-background);
 }
 
 .shortcut-icon {
@@ -87,6 +99,8 @@ function getIconSize(size: number): "1x" | "2x" | "3x" | "4x" | "5x" | "6x" | "7
 }
 
 .label {
+  margin: 0;
   text-align: center;
+  font-size: 0.875rem;
 }
 </style>

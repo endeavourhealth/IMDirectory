@@ -5,7 +5,15 @@
   <div v-else class="activity-container">
     <div class="flex flex-row flex-nowrap items-center justify-between">
       <span class="title"> Suggested </span>
-      <Button @click="confirmClearRecentActivity" label="Clear suggestions" :disabled="!activities.length" data-testid="clear-suggestions-button" />
+      <Button
+        @click="confirmClearRecentActivity"
+        label="Clear suggestions"
+        severity="secondary"
+        outlined
+        size="small"
+        :disabled="!activities.length"
+        data-testid="clear-suggestions-button"
+      />
     </div>
     <div class="datatable-container">
       <DataTable
@@ -191,7 +199,8 @@ async function clearRecentActivity() {
   width: 100%;
   flex-flow: column nowrap;
   overflow: auto;
-  padding: 1rem;
+  padding: 0.75rem 1rem;
+  gap: 0.5rem;
 }
 
 .datatable-container {
@@ -200,9 +209,8 @@ async function clearRecentActivity() {
 }
 
 .title {
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
 }
 
 .recent-icon {

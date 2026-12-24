@@ -1,4 +1,3 @@
-import Aura from "@primeuix/themes/aura";
 import { ComponentPublicInstance, createApp } from "vue";
 import { injectionKeysVueLibrary, setSafeParseApiResponse } from "@endeavour/vue-library";
 import { IMFontAwesomeIcon } from "@endeavour/vue-library/components";
@@ -20,6 +19,7 @@ import router from "./router";
 import { setModes } from "./router/methods/setModes.js";
 import { EntityService, UserService } from "./services";
 import pinia from "./stores";
+import theme from "./theme/preset";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -47,9 +47,9 @@ const app = createApp(App)
   .use(pinia)
   .use(router)
   .use(PrimeVue, {
-    ripple: true,
+    ripple: false,
     local: { dateFormat: "dd/mm/yyyy" },
-    theme: { preset: Aura, options: { darkModeSelector: ".my-app-dark", cssLayer: { name: "primevue", order: "theme, base, primevue" } } }
+    theme
   })
   .use(ConfirmationService)
   .use(ToastService)

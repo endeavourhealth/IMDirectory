@@ -8,7 +8,7 @@
       v-model="userInput"
       v-tooltip.top="{ value: userInput ? userInput : shape.name, class: 'string-single-select-tooltip' }"
       :class="invalid && showValidation && 'invalid'"
-      class="p-inputtext-lg input-text"
+      class="input-text"
       data-testid="text-input"
       type="text"
       @drop.prevent
