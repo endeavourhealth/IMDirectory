@@ -160,15 +160,12 @@
 </template>
 
 <script lang="ts" setup>
+import { v4 } from "uuid";
 import { Ref, computed, inject, onMounted, ref } from "vue";
-
 import { Bool } from "@endeavour/vue-library/enums";
 import type { Node, Query } from "@endeavour/vue-library/models";
-
 import Button from "primevue/button";
 import Menu from "primevue/menu";
-import { v4 } from "uuid";
-
 import BooleanEditor from "@/components/imquery/BooleanEditor.vue";
 import MatchContentDisplay from "@/components/imquery/MatchContentDisplay.vue";
 import MatchEditor from "@/components/imquery/MatchEditor.vue";

@@ -58,6 +58,14 @@ const SetService = {
     return parseApiResponse(result, z.array(TTIriRefSchema));
   },
 
+  async getDescendants(iri: string): Promise<string[]> {
+    return await api.get(API_URL + "/protected/descendants", {
+      params: {
+        iri: iri
+      }
+    });
+  },
+
   async getFullExportSet(setRequest: SetExportRequest, raw?: boolean): Promise<Blob> {
     return await api.post(API_URL + "/protected/setExport", setRequest, {
       responseType: "blob",

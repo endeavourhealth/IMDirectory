@@ -160,8 +160,14 @@
               </template>
             </Select>
             <div class="is-list-entries">
-              <div v-for="(concept, inIndex) in concepts" :key="concept.iri" class="is-list-entry" data-testid="list-concept">
-                <IMViewerLink :iri="concept.iri!" :label="concept.name" />
+              <div
+                v-for="(concept, inIndex) in concepts"
+                :key="concept.iri"
+                :class="{ 'hierarchy-selected': match.is && hierarchy?.isAnchor(match.is, concept.iri!) }"
+                class="is-list-entry"
+                data-testid="list-concept"
+              >
+                <IMViewerLink :action="hierarchy ? 'emit' : 'view'" :iri="concept.iri!" :label="concept.name" @clicked="showHierarchy(concept)" />
                 <Button
                   v-if="concepts.length > 1"
                   v-tooltip="'Remove from list'"
@@ -192,7 +198,19 @@
               </div>
             </div>
           </div>
-          <ConceptSelector v-else ref="conceptSelector" v-model:node="match.is" :parent="parent" @update-match="updateMatch" />
+          <div v-else class="single-concept">
+            <ConceptSelector ref="conceptSelector" v-model:node="match.is" :parent="parent" @update-match="updateMatch" />
+            <Button
+              v-if="hierarchy && match.is.iri"
+              v-tooltip="'Show in hierarchy'"
+              :class="{ 'hierarchy-selected': hierarchy.isAnchor(match.is, match.is.iri) }"
+              data-testid="show-hierarchy-button"
+              icon="fa-solid fa-sitemap"
+              severity="secondary"
+              text
+              @click.stop="showHierarchy({ iri: match.is.iri, name: match.is.name })"
+            />
+          </div>
         </div>
         <div v-if="match.is.invalid">
           <Button v-tooltip="'Value is invalid for property'" icon="fa-solid fa-exclamation" severity="danger" />
@@ -241,7 +259,7 @@ const pendingFocusUuid = moduleRef<string | undefined>();
 
 <script lang="ts" setup>
 import { v4 } from "uuid";
-import { Ref, computed, nextTick, onMounted, ref, watch } from "vue";
+import { Ref, computed, inject, nextTick, onMounted, ref, watch } from "vue";
 import { Bool, Entail, QUERY } from "@endeavour/vue-library/enums";
 import { type Node, Query, type QueryRequest, type TTIriRef, type Where } from "@endeavour/vue-library/models";
 import Button from "primevue/button";
@@ -253,6 +271,7 @@ import { ConstraintOperatorOptions } from "@/constants";
 import {
   addConceptToGroup,
   addConceptToIs,
+  addSiblingToIs,
   checkGroupChange,
   createNewBoolGroup,
   getBoolGroup,
@@ -266,6 +285,7 @@ import {
   removeSubgroup,
   updateFocusConcepts
 } from "@/helpers/buildQuery";
+import injectionKeys from "@/injectionKeys/injectionKeys";
 import { QueryService } from "@/services";
 import ConceptSelector from "./ConceptSelector.vue";
 
@@ -295,6 +315,8 @@ const emit = defineEmits<{
   (e: "ungroup"): void;
   (e: "updateExclusion"): void;
 }>();
+// Provided by the ECL builder so that a concept link shows the concept's position in the hierarchy panel
+const hierarchy = inject(injectionKeys.eclHierarchy, undefined);
 const isRoleGroup = computed(() => getIsRoleGroup(match.value.where));
 const propertySearch: Ref<QueryRequest | undefined> = ref(undefined);
 const isValidPropertySearch: Ref<QueryRequest | undefined> = ref(undefined);
@@ -314,7 +336,6 @@ const boolGroup = computed(() => {
 });
 const conceptSelector = ref<{ focus: () => void } | null>(null);
 const draftSelector = ref<{ focus: () => void } | null>(null);
-// The concept currently being added to the list. Only written to match.is once a concept is selected.
 const adding = ref(false);
 const draftNode: Ref<Node> = ref({} as Node);
 const draftKey = ref(0);
@@ -351,6 +372,21 @@ function updateOperator(val: BooleanOperator) {
     delete query.and;
   }
   emit("rationalise");
+}
+
+function showHierarchy(concept: { iri?: string; name?: string }) {
+  const node = match.value.is;
+  if (!hierarchy || !node || !concept.iri) return;
+  const anchorIri = concept.iri;
+  hierarchy.showHierarchy({
+    node,
+    iri: anchorIri,
+    name: concept.name,
+    addSibling: async sibling => {
+      await addSiblingToIs(node, anchorIri, sibling);
+      maintainFocusConcepts();
+    }
+  });
 }
 
 function claimFocus() {
@@ -668,6 +704,24 @@ async function updateQueryForPropertySearch() {
   flex-flow: row nowrap;
   align-items: center;
   gap: 0.25rem;
+}
+
+.single-concept {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.single-concept > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.is-list-entry.hierarchy-selected,
+.single-concept .hierarchy-selected {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--p-primary-color) 15%, transparent);
 }
 
 .add-group {

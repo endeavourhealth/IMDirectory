@@ -200,6 +200,7 @@ declare module 'vue' {
     SharedDynamicDialogsFooter: typeof import('./src/components/shared/dynamicDialogs/Footer.vue')['default']
     SharedDynamicDialogsLoadingDialog: typeof import('./src/components/shared/dynamicDialogs/LoadingDialog.vue')['default']
     SharedDynamicDialogsMFAHelp: typeof import('./src/components/shared/dynamicDialogs/MFAHelp.vue')['default']
+    SharedEntityOverlaySummary: typeof import('./src/components/shared/EntityOverlaySummary.vue')['default']
     SharedFilters: typeof import('./src/components/shared/Filters.vue')['default']
     SharedIMViewerLink: typeof import('./src/components/shared/IMViewerLink.vue')['default']
     SharedNavTree: typeof import('./src/components/shared/NavTree.vue')['default']

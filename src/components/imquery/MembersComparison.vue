@@ -70,7 +70,10 @@
             </Column>
             <Column :sortField="nameSortValue" field="name" header="Name" sortable>
               <template #body="{ data }: { data: ComparedMember }">
-                {{ data.code + " | " + (data.name ?? data.iri) }}
+                <!-- Stop the click reaching the row so a ctrl-click does not open the concept twice -->
+                <span class="member-link" @click.stop>
+                  <IMViewerLink :iri="data.iri" :label="memberLabel(data)" :summary="data" action="emit" @clicked="(iri: string) => (selectedIri = iri)" />
+                </span>
               </template>
             </Column>
             <Column :sortField="statusSortValue" header="Status" sortable style="width: 15%">
@@ -123,6 +126,7 @@
 import { type Ref, computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Query, SearchResponse, TTIriRef } from "@endeavour/vue-library/models";
 import type { DataTableRowClickEvent, DataTableSortEvent } from "primevue/datatable";
+import IMViewerLink from "@/components/shared/IMViewerLink.vue";
 import SecondaryTree from "@/components/shared/SecondaryTree.vue";
 import { useDirectService } from "@/composables/useDirectService";
 import { type ComparedMember, compareMembers, isInactive, isTruncated } from "@/helpers/MemberComparison";
@@ -238,6 +242,10 @@ function onRowClick(event: DataTableRowClickEvent): void {
   else selectedIri.value = member.iri;
 }
 
+function memberLabel(member: ComparedMember): string {
+  return (member.code ? member.code + " | " : "") + (member.name ?? member.iri);
+}
+
 async function openInNewTab(iri: string): Promise<void> {
   await directService.view(iri);
 }
@@ -279,6 +287,19 @@ function rowClass(data: ComparedMember): string[] {
 </script>
 
 <style scoped>
+.member-link {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.member-link :deep(.p-button-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
 .comparison-title {
   font-size: larger;
 }

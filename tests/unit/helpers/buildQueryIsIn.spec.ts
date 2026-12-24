@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Entail } from "@endeavour/vue-library/enums";
 import { type Node, type Query } from "@endeavour/vue-library/models";
-import { addConceptToIs, normaliseIs, removeConceptFromIs, updateFocusConcepts } from "@/helpers/buildQuery";
+import { addConceptToIs, addSiblingToIs, normaliseIs, removeConceptFromIs, updateFocusConcepts } from "@/helpers/buildQuery";
+import { SetService } from "@/services";
 
 const A = { iri: "http://snomed.info/sct#1", name: "A" };
 const B = { iri: "http://snomed.info/sct#2", name: "B" };
@@ -85,6 +86,85 @@ describe("buildQuery - Query.is / Query.is.in", () => {
       const node: Node = { ...A, in: [{ ...B }, { ...C }] };
       normaliseIs(node);
       expect(node).toEqual({ in: [A, B, C] });
+    });
+  });
+
+  describe("addSiblingToIs", () => {
+    const D = { iri: "http://snomed.info/sct#4", name: "D" };
+    let getDescendants: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      vi.restoreAllMocks();
+      getDescendants = vi.spyOn(SetService, "getDescendants").mockResolvedValue([]);
+    });
+
+    it("creates an in list with the original concept followed by the new one when only is.iri exists", async () => {
+      const node: Node = { entails: Entail.descendantsOrSelfOf, ...A };
+      await addSiblingToIs(node, A.iri, B);
+      expect(node).toEqual({ entails: Entail.descendantsOrSelfOf, in: [A, B] });
+      expect(node.iri).toBeUndefined();
+      expect(node.name).toBeUndefined();
+    });
+
+    it("inserts immediately before the clicked concept when the in list exists", async () => {
+      const node: Node = { entails: Entail.descendantsOrSelfOf, in: [{ ...A }, { ...B }, { ...C }] };
+      await addSiblingToIs(node, B.iri, D);
+      expect(node.in).toEqual([A, D, B, C]);
+    });
+
+    it("inserts before the first concept when that was clicked", async () => {
+      const node: Node = { in: [{ ...A }, { ...B }] };
+      await addSiblingToIs(node, A.iri, C);
+      expect(node.in).toEqual([C, A, B]);
+    });
+
+    it("appends when the clicked concept is no longer in the list", async () => {
+      const node: Node = { in: [{ ...A }, { ...B }] };
+      await addSiblingToIs(node, D.iri, C);
+      expect(node.in).toEqual([A, B, C]);
+    });
+
+    it("ignores duplicates and concepts without an iri", async () => {
+      const list: Node = { in: [{ ...A }, { ...B }] };
+      await addSiblingToIs(list, B.iri, A);
+      await addSiblingToIs(list, B.iri, { name: "no iri" });
+      expect(list.in).toEqual([A, B]);
+
+      const single: Node = { ...A };
+      await addSiblingToIs(single, A.iri, A);
+      expect(single).toEqual(A);
+    });
+
+    it("removes concepts that are descendants of the new sibling", async () => {
+      getDescendants.mockResolvedValue([B.iri, C.iri]);
+      const node: Node = { in: [{ ...A }, { ...B }, { ...C }] };
+      await addSiblingToIs(node, B.iri, D);
+      expect(node.in).toEqual([A, D]);
+    });
+
+    it("collapses back to iri and name when only the new sibling remains", async () => {
+      getDescendants.mockResolvedValue([A.iri, B.iri]);
+      const node: Node = { entails: Entail.descendantsOrSelfOf, in: [{ ...A }, { ...B }] };
+      await addSiblingToIs(node, A.iri, D);
+      expect(node).toEqual({ entails: Entail.descendantsOrSelfOf, ...D });
+      expect(node.in).toBeUndefined();
+    });
+
+    it("keeps entries without an iri and the new sibling itself", async () => {
+      getDescendants.mockResolvedValue([D.iri, B.iri]);
+      const noIri = { name: "no iri" };
+      const node: Node = { in: [{ ...A }, { ...B }, noIri] };
+      await addSiblingToIs(node, A.iri, D);
+      expect(node.in).toEqual([D, A, noIri]);
+    });
+
+    it("keeps the new sibling and the existing list when descendants cannot be fetched", async () => {
+      getDescendants.mockRejectedValue(new Error("network"));
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const node: Node = { in: [{ ...A }, { ...B }] };
+      await addSiblingToIs(node, B.iri, C);
+      expect(node.in).toEqual([A, C, B]);
+      expect(console.error).toHaveBeenCalled();
     });
   });
 

@@ -5,12 +5,12 @@
     id="ecl-builder-dialog"
     :auto-z-index="true"
     :closable="false"
-    :contentStyle="{ flexGrow: '100', display: 'flex' }"
+    :contentStyle="{ flex: '1 1 auto', display: 'flex', minHeight: 0, overflow: 'hidden' }"
     :maximizable="true"
     :modal="true"
     :style="{
       minWidth: '90vw',
-      minHeight: '90vh',
+      height: '90vh',
       display: 'flex',
       flexFlow: 'column nowrap'
     }"
@@ -24,25 +24,56 @@
       </div>
     </template>
     <div id="builder-string-container">
-      <div v-if="!previewECL" id="query-builder-container">
-        <ProgressSpinner v-if="loading" />
-        <ECLExpressionConstraint
-          v-else
-          v-model:match="build"
-          :autoFocus="true"
-          :index="0"
-          :parentIndex="0"
-          :rootBool="true"
-          @rationalise="rationaliseBooleans"
-        />
-        <div v-if="build.where">
-          <span class="subtypes-checkbox">Include un-inferred subtypes of the concepts found in this expression </span>
-          <Checkbox v-model="checkIncludeSubtypes" v-tooltip="'Select if subtypes are not needed'" :inputId="'subtypeCheck'" binary name="subtypeCheck" />
-        </div>
+      <div v-if="!previewECL" id="query-builder-container" :class="{ 'with-hierarchy': hierarchyIri }">
+        <div class="builder-editor">
+          <ProgressSpinner v-if="loading" />
+          <ECLExpressionConstraint
+            v-else
+            v-model:match="build"
+            :autoFocus="true"
+            :index="0"
+            :parentIndex="0"
+            :rootBool="true"
+            @rationalise="rationaliseBooleans"
+          />
+          <div v-if="build.where">
+            <span class="subtypes-checkbox">Include un-inferred subtypes of the concepts found in this expression </span>
+            <Checkbox v-model="checkIncludeSubtypes" v-tooltip="'Select if subtypes are not needed'" :inputId="'subtypeCheck'" binary name="subtypeCheck" />
+          </div>
 
-        <small v-if="!build.or && !build.and && !build.where && !build.is && !loading" style="color: red">
-          *Move pointer over panel above to add concepts, refinements and groups.
-        </small>
+          <small v-if="!build.or && !build.and && !build.where && !build.is && !loading" style="color: red">
+            *Move pointer over panel above to add concepts, refinements and groups.
+          </small>
+        </div>
+        <div v-if="hierarchyIri" class="hierarchy-panel" data-testid="ecl-builder-hierarchy">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <span class="panel-title">Hierarchy</span>
+              <small v-if="hierarchyAnchor" class="panel-subtitle" data-testid="hierarchy-anchor">
+                Add concepts to the list before {{ hierarchyAnchor.name ?? hierarchyAnchor.iri }}
+              </small>
+            </div>
+            <Button
+              v-tooltip="'Close hierarchy'"
+              data-testid="close-hierarchy-button"
+              icon="fa-solid fa-xmark"
+              rounded
+              severity="secondary"
+              size="small"
+              text
+              @click="closeHierarchy"
+            />
+          </div>
+          <div class="hierarchy-content">
+            <SecondaryTree
+              :entityIri="hierarchyIri"
+              :showSelect="!!hierarchyAnchor"
+              @on-select="addFromHierarchy"
+              @row-clicked="navigateHierarchy"
+              @row-control-clicked="openInNewTab"
+            />
+          </div>
+        </div>
       </div>
       <div v-if="previewECL" id="build-string-container">
         <Panel header="Output">
@@ -93,22 +124,26 @@
 
 <script lang="ts" setup>
 import { cloneDeep } from "lodash-es";
-import { Ref, computed, onMounted, provide, readonly, ref, watch } from "vue";
+import { Ref, computed, onMounted, provide, readonly, ref, shallowRef, toRaw, watch } from "vue";
 import { AlertDialog } from "@endeavour/vue-library/components";
 import { useCopyToClipboard } from "@endeavour/vue-library/composables";
 import { Entail } from "@endeavour/vue-library/enums";
 import { isObjectHasKeys } from "@endeavour/vue-library/helpers";
-import { type Query } from "@endeavour/vue-library/models";
+import { type Node, type Query } from "@endeavour/vue-library/models";
 import { useDialogStore } from "@endeavour/vue-library/stores";
+import type { TreeNode } from "primevue/treenode";
 import { useDialog } from "primevue/usedialog";
 import ECLExpressionConstraint from "@/components/imquery/ECLExpressionConstraint.vue";
 import MembersComparison from "@/components/imquery/MembersComparison.vue";
+import SecondaryTree from "@/components/shared/SecondaryTree.vue";
+import { useDirectService } from "@/composables/useDirectService";
 import { useEclValidator } from "@/composables/useEclValidator";
 import { type ComparedMember, addMemberToDefinition } from "@/helpers/MemberComparison";
 import { type ECLQueryRequest } from "@/models";
 import EclService from "@/services/EclService";
 import QueryService from "@/services/QueryService";
 import { hasDefinition } from "@/helpers/buildQuery";
+import injectionKeys, { type EclHierarchyAnchor } from "@/injectionKeys/injectionKeys";
 
 
 interface Props {
@@ -150,6 +185,12 @@ provide("wasDraggedAndDropped", wasDraggedAndDropped);
 provide("includeTerms", readonly(includeTerms));
 provide("forceValidation", readonly(forceValidation));
 provide("childLoadingState", childLoadingState);
+/** Iri of the concept whose position is shown in the hierarchy panel, set by clicking a concept link in the editor */
+const hierarchyIri: Ref<string | undefined> = ref();
+/** The editor concept the hierarchy was opened from. Concepts selected in the hierarchy are added as its siblings. */
+const hierarchyAnchor = shallowRef<EclHierarchyAnchor | undefined>();
+const directService = useDirectService();
+provide(injectionKeys.eclHierarchy, { isAnchor, showHierarchy });
 
 watch(
   () => cloneDeep(childLoadingState.value),
@@ -174,8 +215,51 @@ function toggle(event: any) {
   op.value.toggle(event);
 }
 
+function showHierarchy(anchor: EclHierarchyAnchor): void {
+  hierarchyAnchor.value = anchor;
+  hierarchyIri.value = anchor.iri;
+}
+
+function isAnchor(node: Node, iri: string): boolean {
+  const anchor = hierarchyAnchor.value;
+  return !!anchor && anchor.iri === iri && toRaw(anchor.node) === toRaw(node);
+}
+
+/** Moves the hierarchy to another concept, keeping the editor concept new siblings are added to */
+function navigateHierarchy(iri: string): void {
+  hierarchyIri.value = iri;
+}
+
+function closeHierarchy(): void {
+  hierarchyIri.value = undefined;
+  hierarchyAnchor.value = undefined;
+}
+
+async function addFromHierarchy(treeNode: TreeNode): Promise<void> {
+  const anchor = hierarchyAnchor.value;
+  if (!anchor || !treeNode.key) return;
+  if (!containsNode(build.value, anchor.node)) {
+    hierarchyAnchor.value = undefined;
+    return;
+  }
+  await anchor.addSibling({ iri: treeNode.key, name: treeNode.label });
+}
+
+function containsNode(root: unknown, target: Node, visited = new Set<unknown>()): boolean {
+  const rawRoot = toRaw(root);
+  if (rawRoot === toRaw(target)) return true;
+  if (!rawRoot || typeof rawRoot !== "object" || visited.has(rawRoot)) return false;
+  visited.add(rawRoot);
+  return Object.values(rawRoot).some(value => containsNode(value, target, visited));
+}
+
+async function openInNewTab(iri: string): Promise<void> {
+  await directService.view(iri);
+}
+
 async function init() {
   loading.value = true;
+  closeHierarchy();
   if (props.query) {
     await createBuildFromQuery(props.query);
   } else createDefaultBuild();
@@ -343,7 +427,8 @@ function stripValidation(build: any) {
 #builder-string-container {
   flex: 1 1 auto;
   width: 100%;
-  height: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: auto;
   display: flex;
   flex-flow: column nowrap;
@@ -352,11 +437,61 @@ function stripValidation(build: any) {
 
 #query-builder-container {
   width: 100%;
-  height: 100%; /* ← ADD THIS */
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.builder-editor {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   overflow: auto;
+}
+
+.hierarchy-panel {
+  display: flex;
+  flex-flow: column nowrap;
+  flex: 0 0 30%;
+  min-width: 0;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--p-content-hover-background);
+}
+
+.panel-heading {
+  display: flex;
+  flex-flow: column nowrap;
+  min-width: 0;
+}
+
+.panel-title {
+  font-weight: 600;
+}
+
+.panel-subtitle {
+  color: var(--p-text-muted-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hierarchy-content {
+  flex: 1 1 auto;
+  overflow: auto;
+  min-height: 0;
 }
 
 #build-string-container {

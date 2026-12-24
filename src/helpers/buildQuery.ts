@@ -8,22 +8,7 @@ import type { TreeNode } from "primevue/treenode";
 import { Relativity } from "@/enums";
 import { PropertyMatch } from "@/interfaces/PropertyMatch";
 import { Orderable, SearchBinding, SearchOptions } from "@/models";
-import { DataModelService, QueryService } from "@/services";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+import { DataModelService, QueryService,SetService } from "@/services";
 
 interface Options {
   value: string;
@@ -145,6 +130,35 @@ export function addConceptToIs(node: Node, concept: IsConcept): void {
   }
   if (node.in.some(entry => entry.iri === concept.iri)) return;
   node.in.push(toInEntry(concept));
+}
+
+/**
+ * Adds a concept as a sibling of an existing concept (the anchor) in a Query.is node.
+ * - If the node holds a single concept (iri / name) an in list is created holding the original concept followed by the new one.
+ * - If the node already has an in list the new concept is inserted immediately before the anchor (or appended if the anchor is no longer in the list).
+ * Duplicates and concepts without an iri are ignored.
+ */
+export async function addSiblingToIs(node: Node, anchorIri: string | undefined, concept: IsConcept): Promise<void> {
+  if (!concept.iri) return;
+  if (!node.in?.length) {
+    addConceptToIs(node, concept);
+    return;
+  }
+  if (node.in.some(entry => entry.iri === concept.iri)) return;
+  const anchorIndex = anchorIri ? node.in.findIndex(entry => entry.iri === anchorIri) : -1;
+  if (anchorIndex === -1) node.in.push(toInEntry(concept));
+  else node.in.splice(anchorIndex, 0, toInEntry(concept));
+  let descendants: string[];
+  try {
+    descendants = (await SetService.getDescendants(concept.iri)) ?? [];
+  } catch (error) {
+    console.error(`Failed to get descendants of ${concept.iri}; sibling added without removing subsumed concepts`, error);
+    return;
+  }
+  if (!descendants.length || !node.in) return;
+  const subsumed = new Set(descendants.filter(iri => iri !== concept.iri));
+  node.in = node.in.filter(item => !item.iri || !subsumed.has(item.iri));
+  normaliseIs(node);
 }
 
 /**
