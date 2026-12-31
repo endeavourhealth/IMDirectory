@@ -1,7 +1,7 @@
 <template>
   <div ref="autocompleteRoot" class="search-container">
     <IconField class="autocomplete-search" iconPosition="right">
-      <InputIcon v-if="!searchLoading && !listening" :class="{ listening }" class="pi pi-microphone mic" @click="toggleListen" />
+      <InputIcon v-if="!searchLoading && !listening" :class="{ listening }" class="pi pi-microphone mic" @click="toggleListen" @mousedown.prevent />
       <InputIcon v-if="searchLoading" class="pi pi-spin pi-spinner" />
       <InputText
         id="autocomplete-search"
@@ -11,7 +11,7 @@
         :placeholder="searchPlaceholder"
         :pt="{ root: { autocomplete: allowBrowserAutocomplete ? 'on' : 'off' } }"
         data-testid="search-input"
-        @blur="editing = false"
+        @blur="onBlur"
         @focus="handleFocus"
         @input="debounceForSearch"
         @mouseleave="hideOverlay"
@@ -31,12 +31,14 @@
       data-testid="autocomplete-search-button"
       icon="pi pi-search"
       @click="advancedSearch"
+      @mousedown.prevent
     />
     <Popover ref="resultsOP" :breakpoints="{ '960px': '75vw', '640px': '100vw' }" :style="{ width: '450px' }" appendTo="body">
-      <div v-if="searchLoading" class="loading-container">
+      <!-- mousedown.prevent keeps focus in the input, so picking a result does not blur it and revert the text first -->
+      <div v-if="searchLoading" class="loading-container" @mousedown.prevent>
         <ProgressSpinner />
       </div>
-      <div v-else :tabindex="0" class="results-container">
+      <div v-else :tabindex="0" class="results-container" @mousedown.prevent>
         <Listbox v-if="results?.entities" v-model="listBoxSelected" :options="results.entities">
           <template #option="slotProps">
             <div
@@ -78,16 +80,13 @@
 </template>
 
 <script lang="ts" setup>
+import { cloneDeep, debounce, isEqual } from "lodash-es";
 import { Ref, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-
 import { OverlaySummary } from "@endeavour/vue-library/components";
 import { useOverlay, useSpeechToText } from "@endeavour/vue-library/composables";
 import { TextSearchStyle } from "@endeavour/vue-library/enums";
 import { isArrayHasLength } from "@endeavour/vue-library/helpers";
 import { PageSchema, type QueryRequest, type SearchResponse, type SearchResultSummary } from "@endeavour/vue-library/models";
-
-import { cloneDeep, debounce, isEqual } from "lodash-es";
-
 import DirectorySearchDialog from "@/components/shared/dialogs/DirectorySearchDialog.vue";
 import { useAutocompleteRegistry } from "@/composables/useAutocompleteRegistry";
 import type { FilterOptions } from "@/models";
@@ -137,7 +136,14 @@ const editing = ref(false);
 const autocompleteRoot = ref<HTMLElement | null>(null);
 defineExpose({ searchText, focus });
 watch(showDialog, () => {
-  if (showDialog.value) emit("openDialog");
+  if (showDialog.value) {
+    emit("openDialog");
+  } else {
+    // The input's blur was skipped while the dialog was open: revert now unless focus has come back to it
+    nextTick(() => {
+      if (document.activeElement !== searchInput.value?.$el) revertUnselectedText();
+    });
+  }
 });
 
 watch(
@@ -185,8 +191,9 @@ onMounted(async () => {
   if (autocompleteRoot.value) {
     registerAutocomplete({
       element: autocompleteRoot.value,
+      // Same rule as leaving the input; skipped while the advanced search dialog is using the text
       reset: () => {
-        searchText.value = props.selected && props.selected.name ? props.selected.name : "";
+        if (!showDialog.value) revertUnselectedText();
       }
     });
   }
@@ -201,15 +208,37 @@ onBeforeUnmount(() => {
   }
 });
 
-function handleGlobalFocus(event: FocusEvent) {
-  const root = autocompleteRoot.value;
-  if (!root) return;
-  const target = event.target as Node;
-  if (!root.contains(target)) {
-    if (props.selected && props.selected.name) searchText.value = props.selected.name;
-    else searchText.value = "";
-  }
+/** The text shown for a selection */
+function selectionText(selection: SearchResultSummary | undefined): string {
+  return selection?.name ?? selection?.bestMatch ?? "";
 }
+
+/**
+ * Leaving the input without picking a result puts back the text of the current selection (or clears it),
+ * so typed or pasted text is never shown as if it were the value.
+ */
+function onBlur() {
+  editing.value = false;
+  if (!showDialog.value) revertUnselectedText();
+}
+
+function revertUnselectedText() {
+  const text = searchText.value ?? "";
+  if (text === selectionText(selectedLocal.value) || (selectedLocal.value?.bestMatch && text === selectedLocal.value.bestMatch)) return;
+  cancelSearch();
+  hideResultsOverlay();
+  searchText.value = selectionText(selectedLocal.value);
+}
+
+/** Stops a pending or running search, so its results do not open after the text has been put back */
+function cancelSearch() {
+  searchDebounce?.cancel();
+  searchController?.abort();
+  searchController = undefined;
+  latestSearch++;
+  searchLoading.value = false;
+}
+
 function clearSearch() {
   searchText.value = "";
   selectedLocal.value = undefined;

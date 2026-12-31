@@ -71,12 +71,9 @@
 </template>
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-
 import { Bool, DisplayMode } from "@endeavour/vue-library/enums";
 import { Node, Query, QuerySchema, Where } from "@endeavour/vue-library/models";
-
 import Button from "primevue/button";
-
 import BooleanReturnEditor from "@/components/imquery/BooleanReturnEditor.vue";
 import RoleGroup from "@/components/imquery/RoleGroup.vue";
 import { onDragEnd, onDragOver, onDragStart, onDrop } from "@/composables/useDragContext";
@@ -107,7 +104,6 @@ const props = defineProps<Props>();
 const clause = defineModel<Query | Where>("clause", { required: true });
 const parent = defineModel<Query | Where>("parent", { default: () => ({}) });
 const group = defineModel<number[]>("group", { default: () => [] });
-const emit = defineEmits(["rationalise"]);
 const exclude = computed(() => {
   if (props.clauseType == "match") return (clause.value as Query).notExists;
   return false;

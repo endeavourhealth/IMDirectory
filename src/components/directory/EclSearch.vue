@@ -84,7 +84,7 @@
 import { Ref, computed, onMounted, ref, watch } from "vue";
 import { useCopyToClipboard } from "@endeavour/vue-library/composables";
 import { byName } from "@endeavour/vue-library/helpers";
-import { type GenericObject, type SearchResultSummary, type TTIriRef } from "@endeavour/vue-library/models";
+import { type GenericObject, Query, type SearchResultSummary, type TTIriRef } from "@endeavour/vue-library/models";
 import ECLBuilder from "@/components/imquery/ECLBuilder.vue";
 import ResultsTable from "@/components/shared/ResultsTable.vue";
 import { type ECLQueryRequest } from "@/models";
@@ -181,8 +181,9 @@ function onKeyUp(event: KeyboardEvent) {
   delete keysPressed[event.key];
 }
 
-function updateECL(eclQuery: ECLQueryRequest): void {
-  eclQueryString.value = eclQuery.ecl!;
+async function updateECL(eclQuery: Query): Promise<void> {
+  const eclQueryRequest = await EclService.getECLFromQuery(eclQuery, showNames.value);
+  eclQueryString.value = eclQueryRequest.ecl!;
   showDialog.value = false;
 }
 

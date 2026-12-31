@@ -1,20 +1,30 @@
 <template>
   <div id="secondary-tree-bar-container" class="justify-contents-start flex flex-col">
     <div id="alternate-parents-container" class="justify-contents-start flex flex-col items-start">
-      <Button
-        v-for="altParent of alternateParents"
-        :key="altParent.iri"
-        :disabled="loading || altParent.name === ''"
-        :label="altParent.name"
-        class="p-button-text p-button-plain"
-        data-testid="alt-parent"
-        icon="fa-solid fa-chevron-up"
-        @click="expandParents(altParent.listPosition)"
-        @mouseenter="showOverlay($event, altParent.iri)"
-        @mouseleave="hideOverlay"
-      />
+      <div v-for="altParent of alternateParents" :key="altParent.iri" class="parent-row">
+        <Button
+          :disabled="loading || altParent.name === ''"
+          :label="altParent.name"
+          class="p-button-text p-button-plain"
+          data-testid="alt-parent"
+          icon="fa-solid fa-chevron-up"
+          @click="expandParents(altParent.listPosition)"
+          @mouseenter="showOverlay($event, altParent.iri)"
+          @mouseleave="hideOverlay"
+        />
+        <Button
+          v-if="showSelect"
+          v-tooltip="'Add to list'"
+          :disabled="loading"
+          class="add-button self-center"
+          data-testid="add-alt-parent-button"
+          label="Add"
+          size="small"
+          @click.stop="selectParent(altParent)"
+        />
+      </div>
     </div>
-    <div id="secondary-tree-parents-bar" class="justify-contents-start flex flex-row">
+    <div id="secondary-tree-parents-bar" class="justify-contents-start parent-row">
       <Button
         :disabled="loading || !currentParent"
         :label="currentParent?.name"
@@ -24,6 +34,16 @@
         @click="expandParents(parentPosition)"
         @mouseenter="showOverlay($event, currentParent?.iri)"
         @mouseleave="hideOverlay"
+      />
+      <Button
+        v-if="showSelect && currentParent"
+        v-tooltip="'Add to list'"
+        :disabled="loading"
+        class="add-button self-center"
+        data-testid="add-parent-button"
+        label="Add"
+        size="small"
+        @click.stop="selectParent(currentParent)"
       />
     </div>
     <Tree
@@ -55,7 +75,15 @@
           </span>
           <ProgressSpinner v-if="node.loading" />
           <span class="tree-node-label" data-testid="row-label">{{ node.label }}</span>
-          <Button v-if="showSelect" v-tooltip="'Add to list'" class="self-center" data-testid="add-button" label="Add" @click.stop="emit('onSelect', node)" />
+          <Button
+            v-if="showSelect"
+            v-tooltip="'Add to list'"
+            class="add-button self-center"
+            data-testid="add-button"
+            label="Add"
+            size="small"
+            @click.stop="emit('onSelect', node)"
+          />
         </div>
       </template>
     </Tree>
@@ -66,17 +94,14 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, Ref, ref, watch } from "vue";
-
+import { isBoolean, isString } from "lodash-es";
+import { Ref, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { isTTIriRef, useUserStore } from "@endeavour/vue-library";
 import { IMFontAwesomeIcon, OverlaySummary } from "@endeavour/vue-library/components";
 import { useOverlay, useTree } from "@endeavour/vue-library/composables";
 import { isArrayHasLength, isArrayOf, isObjectHasKeys } from "@endeavour/vue-library/helpers";
 import type { ExtendedEntityReferenceNode, PageableEntityReferenceNode, TTIriRef } from "@endeavour/vue-library/models";
-
-import { isBoolean, isString } from "lodash-es";
 import type { TreeNode } from "primevue/treenode";
-
 import type { ConceptAggregate, TreeParent } from "@/models";
 import { EntityService } from "@/services";
 
@@ -91,7 +116,7 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   rowClicked: [payload: string];
   rowControlClicked: [payload: string];
-  onSelect: [payload: string];
+  onSelect: [payload: TreeNode];
   rowSelected: [payload: TreeNode | undefined];
 }>();
 
@@ -289,6 +314,11 @@ async function setExpandedParentParents(): Promise<void> {
   }
 }
 
+/** Emits a parent shown above the tree in the same shape as a tree row, so callers can add it in the same way */
+function selectParent(parent: TreeParent): void {
+  emit("onSelect", { key: parent.iri, label: parent.name || undefined } as TreeNode);
+}
+
 async function onNodeSelect(node: TreeNode): Promise<void> {
   if (node.key.includes("loadMore")) {
     if (!node.loading) await loadMore(node);
@@ -323,6 +353,29 @@ async function onNodeSelect(node: TreeNode): Promise<void> {
 
 #secondary-tree-bar-container ::v-deep(.p-treenode-selectable) {
   cursor: default !important;
+}
+
+.add-button.p-button {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+  color: #444444;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  transition: background-color 0.2s ease;
+}
+
+.add-button.p-button:not(:disabled):hover,
+.add-button.p-button:not(:disabled):focus-visible {
+  color: #444444;
+  background-color: #a5d6a7;
+  border-color: #81c784;
+}
+
+.parent-row {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .tree-row {

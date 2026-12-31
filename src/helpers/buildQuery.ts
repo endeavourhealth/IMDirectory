@@ -1,5 +1,6 @@
 import { cloneDeep } from "lodash-es";
 import { v4 } from "uuid";
+import { toRaw } from "vue";
 import { Entail, NodeSchema, Operator, QuerySchema, WhereSchema } from "@endeavour/vue-library";
 import { Bool, IM, RDF, RDFS, RuleAction, SHACL, XSD } from "@endeavour/vue-library/enums";
 import { isArrayHasLength } from "@endeavour/vue-library/helpers";
@@ -9,21 +10,6 @@ import { Relativity } from "@/enums";
 import { PropertyMatch } from "@/interfaces/PropertyMatch";
 import { Orderable, SearchBinding, SearchOptions } from "@/models";
 import { DataModelService, QueryService } from "@/services";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 interface Options {
   value: string;
@@ -118,64 +104,147 @@ function addFilterToIMQuery(predicate: string, values: unknown[], query: Query) 
 }
 
 type IsConcept = { iri?: string; name?: string };
+type BoolKey = "or" | "and";
+type ClauseLocation = { clause: Query; parent?: Query; key?: BoolKey; index: number };
 
-function toInEntry(concept: IsConcept): IsConcept {
-  const entry: IsConcept = { iri: concept.iri };
-  if (concept.name) entry.name = concept.name;
-  return entry;
-}
-
-/**
- * Adds a concept to a Query.is node.
- * The first concept is held in node.iri / node.name. Adding a second moves all concepts into node.in.
- */
-export function addConceptToIs(node: Node, concept: IsConcept): void {
-  if (!concept.iri) return;
-  if (!node.in?.length) {
-    if (!node.iri) {
-      node.iri = concept.iri;
-      node.name = concept.name;
-      delete node.in;
-      return;
+/** Finds the clause whose Query.is is the given node (compared by identity, so reactive proxies match), and its parent array */
+export function findClauseByIs(root: Query, node: Node, parent?: Query, key?: BoolKey, index = 0): ClauseLocation | undefined {
+  if (root.is && toRaw(root.is) === toRaw(node)) return { clause: root, parent, key, index };
+  for (const childKey of ["or", "and"] as BoolKey[]) {
+    const children = root[childKey];
+    if (!children) continue;
+    for (const [childIndex, child] of children.entries()) {
+      const found = findClauseByIs(child, node, root, childKey, childIndex);
+      if (found) return found;
     }
-    if (node.iri === concept.iri) return;
-    node.in = [toInEntry(node)];
-    delete node.iri;
-    delete node.name;
   }
-  if (node.in.some(entry => entry.iri === concept.iri)) return;
-  node.in.push(toInEntry(concept));
+  return undefined;
 }
 
 /**
- * Removes a concept from the node.in list. If only one concept remains it moves back to node.iri / node.name.
+ * Finds the Query.is node holding the given concept, preferring one with the given entailment.
+ * Used to find a concept again after the query has been replaced by a tidied copy.
  */
-export function removeConceptFromIs(node: Node, index: number): void {
-  if (!node.in || index < 0 || index >= node.in.length) return;
-  node.in.splice(index, 1);
-  normaliseIs(node);
+export function findIsByIri(root: Query, iri: string, entails?: Entail): Node | undefined {
+  let fallback: Node | undefined;
+  const visit = (clause: Query): Node | undefined => {
+    if (clause.is?.iri === iri) {
+      if (clause.is.entails === entails) return clause.is;
+      fallback ??= clause.is;
+    }
+    for (const child of [...(clause.or ?? []), ...(clause.and ?? [])]) {
+      const found = visit(child);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return visit(root) ?? fallback;
 }
 
 /**
- * Ensures a Query.is node holds either a single concept (iri / name) or a list of two or more (in), never both.
+ * Adds a concept as a new clause { is: { iri, name, entails: << } } alongside the clause holding the anchor node.
+ * - If the anchor's clause is in an or / and list the new clause is inserted into that list, before (default) or after the anchor.
+ * - Otherwise (the anchor's clause is the root) the root becomes { or: [<anchor clause>, <new clause>] }
+ *   (or the other way round for "before"). The anchor's Query.is object is kept, so it can still be found.
+ * Concepts without an iri and the anchor's own concept are ignored. Duplicates are left for rationaliseBooleans to remove.
+ * Returns true if a clause was added.
  */
-export function normaliseIs(node: Node): void {
-  if (!node.in) return;
-  if (node.iri) {
-    if (!node.in.some(entry => entry.iri === node.iri)) node.in.unshift(toInEntry(node));
-    delete node.iri;
-    delete node.name;
+export function insertSiblingClause(root: Query, node: Node | undefined, concept: IsConcept, position: "before" | "after" = "before"): boolean {
+  if (!node) {
+    const list = root.or || root.and;
+    if (list) {
+      const sibling = QuerySchema.parse({ uuid: v4(), is: { iri: concept.iri, name: concept.name } });
+      sibling.is!.entails = Entail.descendantsOrSelfOf;
+      list.push(sibling);
+      return true;
+    }
+    return false;
   }
-  if (node.in.length === 1) {
-    node.iri = node.in[0].iri;
-    if (node.in[0].name) node.name = node.in[0].name;
+  if (!concept.iri || concept.iri === node.iri) return false;
+  const found = findClauseByIs(root, node);
+  if (!found) return false;
+  const sibling = QuerySchema.parse({ uuid: v4(), is: { iri: concept.iri, name: concept.name } });
+  sibling.is!.entails = Entail.descendantsOrSelfOf;
+  if (found.parent) {
+    const list = found.parent.or || found.parent.and;
+    if (list) {
+      list.splice(position === "before" ? found.index : found.index + 1, 0, sibling);
+      return true;
+    }
   }
-  if (node.in.length < 2) delete node.in;
+  const clause = found.clause;
+  const original = { uuid: v4() } as Query;
+  for (const property of ["is", "where", "orderBy", "notExists"] as (keyof Query)[]) {
+    if (clause[property] !== undefined) {
+      (original as any)[property] = clause[property];
+      delete clause[property];
+    }
+  }
+  clause.or = position === "before" ? [sibling, original] : [original, sibling];
+  if (!clause.uuid) clause.uuid = v4();
+  return true;
+}
+
+/** Query properties that make up a clause (as opposed to set-level fields such as iri, name and type) */
+const CLAUSE_PROPERTIES: (keyof Query)[] = ["is", "where", "and", "or", "orderBy", "notExists"];
+
+/** Copies only the clause properties of a query, so set-level fields are dropped */
+function toClause(query: Query): Query {
+  const clause = { uuid: query.uuid ?? v4() } as Query;
+  for (const property of CLAUSE_PROPERTIES) {
+    if (query[property] !== undefined) (clause as any)[property] = query[property];
+  }
+  return clause;
+}
+
+/** Gives the clause and every nested or / and clause a uuid if it lacks one (the editors use uuid as their key) */
+function ensureUuids(clause: Query): void {
+  if (!clause.uuid) clause.uuid = v4();
+  for (const child of [...(clause.or ?? []), ...(clause.and ?? [])]) ensureUuids(child);
+}
+
+/**
+ * Appends the imported query to home.or: its or clauses if it has them, otherwise the imported query as one clause.
+ * An imported or group with its own attributes (where) or exclusion is kept whole, as spreading it would lose them.
+ */
+function addOr(home: Query, imported: Query): void {
+  home.or ??= [];
+  if (imported.or?.length && !imported.where && !imported.notExists) home.or.push(...imported.or.map(item => toClause(item)));
+  else home.or.push(toClause(imported));
+}
+
+/**
+ * Merges an imported set's query into the home query, in place (so the home object and its Query.is nodes stay the same).
+ * - An empty home takes the imported clause.
+ * - If home has no or, its clause properties move into a child clause, and home becomes { or: [<home clause>] }.
+ * - Then the imported or clauses (or the imported query as a single clause) are appended to home.or.
+ * Set-level fields of the imported query (iri, name, type...) are dropped. Duplicates are left for removeDuplicates.
+ */
+export function mergeQuery(home: Query, imported: Query): void {
+  const importedClause = toClause(cloneDeep(imported));
+  if (!hasDefinition(home)) {
+    for (const property of CLAUSE_PROPERTIES) delete home[property];
+    Object.assign(home, importedClause, { uuid: home.uuid ?? importedClause.uuid });
+    ensureUuids(home);
+    return;
+  }
+  if (!home.or) {
+    const child = { uuid: v4() } as Query;
+    for (const property of CLAUSE_PROPERTIES) {
+      if (home[property] !== undefined) {
+        (child as any)[property] = home[property];
+        delete home[property];
+      }
+    }
+    home.or = [child];
+    if (!home.uuid) home.uuid = v4();
+  }
+  addOr(home, importedClause);
+  ensureUuids(home);
 }
 
 export function updateFocusConcepts(match: Query): string[] {
   if (match.is && match.is.iri) return [match.is.iri];
-  if (match.is?.in?.length) return match.is.in.filter(entry => entry.iri).map(entry => entry.iri as string);
   const focusConcepts: string[] = [];
   focusConcepts.push(...focusChildren(match.or));
   focusConcepts.push(...focusChildren(match.and));
@@ -329,6 +398,7 @@ export function isBoolWhere(where: Where | undefined): boolean {
 export function manageRoleGroup(where: Where, isRoleGroup: boolean): void {
   if (where) {
     where.roleGroup = isRoleGroup;
+    delete where.anyRoleGroup;
     removeRoleSubgroups(where);
   }
 }
@@ -338,6 +408,7 @@ function removeRoleSubgroups(where: Where): void {
   for (const item of logicalGroups) {
     if (getIsRoleGroup(item)) {
       item.roleGroup = false;
+      delete item.anyRoleGroup;
     }
     removeRoleSubgroups(item);
   }
@@ -690,14 +761,45 @@ export function addFilter(match: Query, node: TreeNode, optional: boolean): stri
   match.invalid = false;
   return nodeRef;
 }
-export function hasDefinition(query:Query|undefined): boolean {
+export function hasDefinition(query: Query | undefined): boolean {
   if (query) {
     if (query.is) {
-      if (query.is.iri || query.is.in?.length || query.is.query) return true;
+      if (query.is.iri || query.is.query) return true;
     }
     if (query.where || query.or || query.and) return true;
   }
   return false;
+}
+
+/** True if a refinement value (Where.is entry) has nothing selected: no concept, parameter or sub query */
+export function isEmptyValueNode(node: Node | undefined): boolean {
+  return !node || (!node.iri && !node.parameter && !node.query);
+}
+
+/**
+ * Removes unselected value placeholders from every Where.is list in the query, in place, and returns the query.
+ * If a list holds nothing but placeholders, its first one is kept: the server drops a refinement whose first value has no iri,
+ * so the refinement means the same as before. Call it on a copy when the editor is still showing the query.
+ */
+export function removeEmptyValueNodes<T extends object>(query: T): T {
+  const visited = new WeakSet<object>();
+  const visit = (item: unknown) => {
+    if (!item || typeof item !== "object" || visited.has(item)) return;
+    visited.add(item);
+    if (Array.isArray(item)) {
+      item.forEach(visit);
+      return;
+    }
+    const record = item as Record<string, unknown>;
+    if (Array.isArray(record.is)) {
+      const values = record.is as Node[];
+      const selected = values.filter(value => !isEmptyValueNode(value));
+      if (selected.length !== values.length) record.is = selected.length ? selected : values.slice(0, 1);
+    }
+    Object.values(record).forEach(visit);
+  };
+  visit(query);
+  return query;
 }
 
 export function addWhereToWhen(when: When, match: Query, node: TreeNode): string | undefined {
@@ -709,10 +811,6 @@ export function addWhereToWhen(when: When, match: Query, node: TreeNode): string
     }
     if (node.data.rangeType != SHACL.NODESHAPE) {
       const where = createWhere(node.data.iri, node.data.rangeType, nodeRef);
-
-
-
-
 
       if (when.and) when.and.push(where);
       else if (when.or) when.or.push(where);

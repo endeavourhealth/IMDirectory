@@ -161,15 +161,12 @@
 </template>
 
 <script lang="ts" setup>
+import { v4 } from "uuid";
 import { Ref, computed, inject, onMounted, ref } from "vue";
-
 import { Bool } from "@endeavour/vue-library/enums";
 import type { Node, Query } from "@endeavour/vue-library/models";
-
 import Button from "primevue/button";
 import Menu from "primevue/menu";
-import { v4 } from "uuid";
-
 import BooleanEditor from "@/components/imquery/BooleanEditor.vue";
 import MatchContentDisplay from "@/components/imquery/MatchContentDisplay.vue";
 import MatchEditor from "@/components/imquery/MatchEditor.vue";
@@ -195,7 +192,7 @@ const props = defineProps<Props>();
 const match = defineModel<Query>("match", { default: () => ({}) });
 const parent = defineModel<Query>("parent", { default: () => ({}) });
 const parentGroup = defineModel<number[]>("parentGroup", { default: () => [] });
-const emit = defineEmits(["updateBool", "rationalise", "activateInput", "navigateTo", "deleteMatch", "updateMatch"]);
+const emit = defineEmits(["updateBool", "activateInput", "navigateTo", "deleteMatch", "updateMatch"]);
 const group: Ref<number[]> = ref([]);
 const showEditor = ref(false);
 const subgroupCheck: Ref<boolean> = computed(() => parentGroup.value.includes(props.index));

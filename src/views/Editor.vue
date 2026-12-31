@@ -124,7 +124,6 @@ const editorStore = useEditorStore();
 const filterStore = useFilterStore();
 const userStore = useUserStore();
 const dynamicDialog = useDialog();
-const autocompletes = new Map<HTMLElement, () => void>();
 const directService = useDirectService();
 const { fetchEntity, editorEntity, editorEntityOriginal, editorIri, entityName, findPrimaryType, updateEntity, deleteEntityKey, checkForChanges } =
   useEditorEntity(EditorMode.EDIT, updateType);
@@ -163,14 +162,6 @@ provide(injectionKeys.forceValidation, {
   removeValidationCheckStatus
 });
 provide(injectionKeys.fullShape, shape);
-
-document.addEventListener("focusin", e => {
-  for (const [element, resetFn] of autocompletes.entries()) {
-    if (!element.contains(e.target as Node)) {
-      resetFn(); // Only reset if focus moved outside
-    }
-  }
-});
 
 watch(treeIri, (newValue, oldValue) => {
   if ("" === oldValue && "" !== newValue) showSidebar.value = true;
@@ -284,7 +275,7 @@ function submit(): void {
                       if (linkedEntities.value.length > 0) {
                         for (const linkedEntity of linkedEntities.value) {
                           linkedEntity[IM.ID] = linkedEntity.iri;
-                          const res = await EntityService.updateEntity({ namespace: namespace, entity: linkedEntity, hostUrl: window.location.origin });
+                          await EntityService.updateEntity({ namespace: namespace, entity: linkedEntity, hostUrl: window.location.origin });
                         }
                       }
                       const res = await EntityService.updateEntity({ namespace: namespace, entity: editorEntity.value, hostUrl: window.location.origin });

@@ -39,7 +39,6 @@
             :where="subWhere"
           />
         </div>
-
       </template>
     </template>
     <template v-if="match.then">
@@ -54,10 +53,8 @@
 
 <script lang="ts" setup>
 import { computed } from "vue";
-
 import { Bool } from "@endeavour/vue-library/enums";
 import type { Query } from "@endeavour/vue-library/models";
-
 import WhereContentDisplay from "@/components/imquery/WhereContentDisplay.vue";
 import IMViewerLink from "@/components/shared/IMViewerLink.vue";
 import { useDirectService } from "@/composables/useDirectService";

@@ -5,7 +5,7 @@
     @click="click($event)"
     @contextmenu="onNodeContext"
     @mouseleave="hideOverlay"
-    @mouseover="showOverlay($event, props.iri)"
+    @mouseover="showOverlay"
     v-html="label"
   ></div>
   <Button
@@ -16,27 +16,26 @@
     @click="click($event)"
     @contextmenu="onNodeContext"
     @mouseleave="hideOverlay"
-    @mouseover="showOverlay($event, props.iri)"
+    @mouseover="showOverlay"
   />
   <ContextMenu ref="vLinkMenu" :model="items" />
-  <OverlaySummary ref="OS" />
+  <EntityOverlaySummary ref="overlay" />
 </template>
 
 <script lang="ts" setup>
-import { onUnmounted, ref, watch } from "vue";
-
-import { OverlaySummary } from "@endeavour/vue-library/components";
-import { useOverlay } from "@endeavour/vue-library/composables";
-
-import { cloneDeep } from "lodash-es";
-
+import { onUnmounted, ref } from "vue";
+import type { SearchResultSummary } from "@endeavour/vue-library/models";
+import EntityOverlaySummary from "@/components/shared/EntityOverlaySummary.vue";
 import { useDirectService } from "@/composables/useDirectService";
 
 interface Props {
   iri: string;
   label?: string;
-  action?: "view" | "select";
+  /** view: open the details, select: select in the directory, emit: emit clicked (ctrl/cmd-click still opens the details) */
+  action?: "view" | "select" | "emit";
   html?: boolean;
+  /** The concept's summary, if the caller already holds it: shown on hover instead of fetching it by iri */
+  summary?: SearchResultSummary;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -46,6 +45,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   navigateTo: [payload: string];
+  clicked: [payload: string];
 }>();
 
 onUnmounted(() => {
@@ -61,8 +61,16 @@ const items = ref([
     command: () => directService.view(props.iri)
   }
 ]);
-const { OS, showOverlay, hideOverlay } = useOverlay();
+const overlay = ref<InstanceType<typeof EntityOverlaySummary>>();
 const directService = useDirectService();
+
+function showOverlay(event: MouseEvent) {
+  overlay.value?.show(event, props.summary ?? props.iri);
+}
+
+function hideOverlay() {
+  overlay.value?.hide();
+}
 
 function onNodeContext(event: MouseEvent) {
   vLinkMenu.value.show(event);
@@ -70,8 +78,10 @@ function onNodeContext(event: MouseEvent) {
 
 async function click(event: MouseEvent) {
   try {
-    if (event.metaKey || event.ctrlKey || (props.action && props.action === "view")) {
+    if (event.metaKey || event.ctrlKey || props.action === "view") {
       await directService.view(props.iri);
+    } else if (props.action === "emit") {
+      emit("clicked", props.iri);
     } else {
       await directService.select(props.iri);
     }

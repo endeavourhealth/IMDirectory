@@ -81,10 +81,5 @@ function memberAdded(query: Query, match: Query): boolean {
       if (memberAdded(and, match)) return true;
     }
   }
-  if (query.is) {
-    if (query.is.in && query.is.entails === undefined) {
-      query.is.in.push({ iri: match.is!.iri!, name: match.is?.name });
-    }
-  }
   return false;
 }
