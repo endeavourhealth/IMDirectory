@@ -1,7 +1,7 @@
 import z from "zod";
 import { TTIriRefSchema } from "@endeavour/vue-library";
 import { parseApiResponse } from "@endeavour/vue-library/helpers";
-import type { SearchResponse, TTEntity } from "@endeavour/vue-library/models";
+import type { Query, SearchResponse, TTEntity } from "@endeavour/vue-library/models";
 import { type PageableNode, PageableNodeSchema, type TTIriRef } from "@endeavour/vue-library/models";
 import { type ECLQueryRequest, type SetDiffObject, SetDiffObjectSchema, type SetExportRequest } from "@/models";
 import Env from "./Env";
@@ -81,6 +81,10 @@ const SetService = {
       }
     });
     return parseApiResponse(result, SetDiffObjectSchema);
+  },
+  /** The query definition of a set: its own definition, or one built from its members */
+  async getQueryFromSet(iri: string): Promise<Query> {
+    return await api.get(API_URL + "/protected/queryFromSet", { params: { iri }, raw: true });
   },
   async updateSubsetsFromSuper(entity: TTEntity): Promise<void> {
     return await api.post(API_URL + "/private/updateSubsetsFromSuper", entity);

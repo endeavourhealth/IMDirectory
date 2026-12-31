@@ -98,12 +98,9 @@ const EclService = {
       signal: controller?.signal
     });
   },
-  async optimiseEclQuery(query: Query): Promise<Query>{
-    return await api.post(API_URL + "/optimiseEclQuery", { query: query }, { headers: { "Content-Type": "application/json" }, raw: true });
-  },
 
-  async optimiseOrs(query: Query): Promise<Query> {
-    return await api.post(API_URL + "/optimiseOrs", { query: query }, { headers: { "Content-Type": "application/json" }, raw: true });
+  async removeDuplicates(query: Query):Promise<Query> {
+    return await api.post(API_URL+"/removeDuplicateClauses",query,{ headers: { "Content-Type": "application/json" }, raw: true });
   }
 };
 export default EclService;

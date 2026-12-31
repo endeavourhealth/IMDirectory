@@ -32,17 +32,17 @@
           :propertySearch="propertySearch"
           :rootBool="false"
           :rootProperties="rootProperties"
-          @rationalise="onRationalise"
+          @rationaliseWheres="emit('rationaliseWheres')"
         />
       </div>
       <div class="add-group">
         <Button
           class="add-button"
-          severity="secondary"
-          outlined
           data-testid="add-refinement-button"
           icon="fa-solid fa-plus"
           label="Add attribute"
+          outlined
+          severity="secondary"
           type="button"
           @click="addRefinementToGroup()"
         />
@@ -112,8 +112,8 @@
         <Select v-model="inNotIn" :options="operatorOptions" style="width: 5rem" />
       </div>
     </div>
-    <div class="value-column">
-      <div v-for="(item, index) in where.is" :key="item.iri">
+    <div v-if="where.is && where.is.length > 0" class="value-column">
+      <div v-for="(item, index) in where.is" :key="valueKey(item)">
         <ECLRefinementValue
           v-model:node="where.is![index]"
           v-model:where="where"
@@ -129,15 +129,11 @@
 </template>
 
 <script lang="ts" setup>
-import { Ref, computed, inject, onMounted, ref } from "vue";
-
-import { Bool, Entail, IM } from "@endeavour/vue-library/enums";
-import { Query, type QueryRequest, type SearchResultSummary, type Where } from "@endeavour/vue-library/models";
-
-import Button from "primevue/button";
-import { useToast } from "primevue/usetoast";
 import { v4 } from "uuid";
-
+import { Ref, computed, onMounted, ref, toRaw } from "vue";
+import { Bool, Entail, IM } from "@endeavour/vue-library/enums";
+import { type Node, Query, type QueryRequest, type SearchResultSummary, type Where } from "@endeavour/vue-library/models";
+import Button from "primevue/button";
 import BooleanEditor from "@/components/imquery/BooleanEditor.vue";
 import ECLRefinementValue from "@/components/imquery/ECLRefinementValue.vue";
 import AutocompleteSearchBar from "@/components/shared/AutocompleteSearchBar.vue";
@@ -153,7 +149,6 @@ import {
   removeSubgroup,
   setConstraintOperator
 } from "@/helpers/buildQuery";
-import { useFilterStore } from "@/stores/filterStore";
 
 interface Props {
   index: number;
@@ -172,15 +167,9 @@ const props = defineProps<Props>();
 const where = defineModel<Where>("where", { default: () => ({}) });
 const parent = defineModel<Where | Query>("parent", { required: true });
 const parentGroup = defineModel<number[]>("parentGroup", { default: () => [] });
-const emit = defineEmits(["updateBool", "rationalise", "createSubgroup"]);
+const emit = defineEmits(["updateBool", "rationaliseWheres", "createSubgroup", "refinement"]);
 const group: Ref<number[]> = ref([]);
 const checked: Ref<boolean> = computed(() => parentGroup.value.includes(props.index));
-const checkUngroup: Ref<boolean> = ref(false);
-const toast = useToast();
-const filterStore = useFilterStore();
-const forceValidation = inject("forceValidation") as Ref<boolean>;
-const wasDraggedAndDropped = inject("wasDraggedAndDropped") as Ref<boolean>;
-const operators = ["and", "or"] as const;
 const selectedProperty: Ref<SearchResultSummary | undefined> = ref(
   where.value.iri ? ({ iri: where.value.iri, name: where.value.name, description: where.value.description } as SearchResultSummary) : undefined
 );
@@ -204,12 +193,25 @@ const hasSubgroups = computed(() => {
   return !!(where.value.and || where.value.or);
 });
 const imQueryForValueSearch: Ref<QueryRequest | undefined> = ref(undefined);
+// Keys for the value rows, held outside the model so nothing extra is sent to the server.
+// Keying by iri gave unselected values the same key, and remounted a row when its value was chosen.
+const valueKeys = new WeakMap<Node, string>();
 
 onMounted(async () => {
   loadingProperty.value = true;
   processProps();
   loadingProperty.value = false;
 });
+
+function valueKey(value: Node): string {
+  const raw = toRaw(value);
+  let key = valueKeys.get(raw);
+  if (!key) {
+    key = v4();
+    valueKeys.set(raw, key);
+  }
+  return key;
+}
 
 function getWhereBooleans(): Where[] {
   if (where.value.or) return where.value.or;
@@ -221,15 +223,13 @@ function onRemoveSubgroup() {
   removeSubgroup(where.value, parent.value as Where, props.index);
   parentGroup.value = [];
 }
-function onRationalise() {
-  emit("rationalise");
-}
 
 function addRefinementToGroup() {
   const newWhere = { uuid: v4(), entails: Entail.descendantsOrSelfOf, is: [{ entails: Entail.descendantsOrSelfOf }] } as Where;
   if (where.value.and) {
     if (where.value.and) where.value.and.push(newWhere);
   } else if (where.value.or) where.value.or.push(newWhere);
+  emit("refinement");
 }
 
 function onCheckGroupChange(e: any) {
@@ -246,12 +246,12 @@ function deleteProperty() {
         ((parent.value as Where)[operator] as Where[]).splice(props.index, 1);
         if (((parent.value as Where)[operator] as Where[]).length === 0) {
           delete (parent.value as Where)[operator];
-          emit("rationalise");
+          emit("rationaliseWheres");
         }
       }
     }
   }
-  emit("rationalise");
+  emit("rationaliseWheres");
 }
 
 function mouseover(event: any) {
@@ -303,6 +303,7 @@ async function updateProperty(property: SearchResultSummary | undefined) {
   } else {
     where.value.iri = property.iri;
     where.value.name = property.name;
+    if (!isRoleGroup.value) where.value.anyRoleGroup = true;
     where.value.invalid = false;
   }
 }

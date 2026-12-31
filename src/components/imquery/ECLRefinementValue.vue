@@ -1,11 +1,11 @@
 <template>
   <div class="value-container">
     <Select
-      style="width: 4.5rem"
       v-model="valueConstraintOperator"
       :options="ConstraintOperatorOptions"
       option-label="label"
       option-value="value"
+      style="width: 4.5rem"
       @change="updateValueConstraint"
     >
       <template #value="slotProps">
@@ -21,43 +21,50 @@
     </Select>
     <div class="value-text-container">
       <AutocompleteSearchBar
-        :disabled="loadingValue || !hasFocus"
         v-model:selected="selectedValue"
+        :disabled="loadingValue || !hasFocus"
         :imQuery="imQueryForValueSearch"
         :root-entities="valueTreeRoots"
-        :setupSearch="updateQueryForValueSearch"
         :setupRootEntities="updateValueTreeRoots"
+        :setupSearch="updateQueryForValueSearch"
         @update:selected="updateValue"
       />
     </div>
-    <Button v-if="node.invalid" icon="fa-solid fa-exclamation" severity="danger" v-tooltip="'Value is invalid for property'" />
+    <Button v-if="node.invalid" v-tooltip="'Value is invalid for property'" icon="fa-solid fa-exclamation" severity="danger" />
     <Button
-      :disabled="!where.iri"
-      type="button"
+      v-else-if="where.iri && isEmptyValueNode(node)"
+      v-tooltip="'No value selected: pick one from the search results, or it will be left out'"
+      aria-label="No value selected"
+      data-testid="unselected-value-warning"
+      icon="fa-solid fa-triangle-exclamation"
+      severity="warn"
+      text
+    />
+    <Button
+      :disabled="!canAddValue"
+      data-testid="add-refinement-button"
       icon="fa-solid fa-plus"
       label="Add value"
-      data-testid="add-refinement-button"
-      severity="secondary"
       outlined
+      severity="secondary"
+      type="button"
+      @click="addValue"
     />
     <Button v-tooltip="'Remove value'" aria-label="Remove value" icon="fa-solid fa-xmark" severity="secondary" text @click.stop="deleteValue" />
     <ProgressSpinner v-if="loadingValue" class="loading-icon" stroke-width="8" />
   </div>
 </template>
 
-<script setup lang="ts">
-import { Ref, computed, inject, onMounted, ref, watch } from "vue";
-
-import { IM, QUERY, SNOMED, ToastSeverity,Entail } from "@endeavour/vue-library/enums";
-import { type Node, NodeSchema, type QueryRequest, type SearchResultSummary, type TTIriRef, type Where } from "@endeavour/vue-library/models";
-
+<script lang="ts" setup>
 import { isEqual } from "lodash-es";
+import { Ref, computed, inject, onMounted, ref, watch } from "vue";
+import { Entail, IM, QUERY, SNOMED, ToastSeverity } from "@endeavour/vue-library/enums";
+import { type Node, type QueryRequest, type SearchResultSummary, type TTIriRef, type Where } from "@endeavour/vue-library/models";
 import Button from "primevue/button";
 import { useToast } from "primevue/usetoast";
-
 import AutocompleteSearchBar from "@/components/shared/AutocompleteSearchBar.vue";
 import { ConstraintOperatorOptions } from "@/constants";
-import { getConstraintOperator, setConstraintOperator } from "@/helpers/buildQuery";
+import { getConstraintOperator, isEmptyValueNode, setConstraintOperator } from "@/helpers/buildQuery";
 import { EclService, QueryService } from "@/services";
 
 interface Props {
@@ -79,6 +86,8 @@ const allowableRanges: Ref<TTIriRef[]> = ref([]);
 const hasFocus = computed(() => {
   return !!where.value.iri;
 });
+// Another value can only be added once the property and every existing value have been chosen
+const canAddValue = computed(() => !!where.value.iri && !where.value.is?.some(value => isEmptyValueNode(value)));
 watch(forceValidation, async () => {
   await updateIsValidPropertyValue();
 });
@@ -114,11 +123,18 @@ function processValue() {
 }
 
 function updateValue(value: SearchResultSummary | undefined) {
-  if (value) {
+  if (value?.iri) {
     node.value.iri = value.iri;
     node.value.name = value.name;
     node.value.invalid = false;
     selectedValue.value = value;
+  } else if (selectedValue.value?.name) {
+    // The user cleared the search text, so the value is no longer selected.
+    // (The bar also reports nothing selected for a value that has no name to show: that value is kept.)
+    delete node.value.iri;
+    delete node.value.name;
+    node.value.invalid = false;
+    selectedValue.value = {} as SearchResultSummary;
   }
 }
 
@@ -129,7 +145,10 @@ function deleteValue() {
     } else {
       delete node.value.iri;
       delete node.value.name;
-      node.value.entails=Entail.descendantsOrSelfOf;
+      node.value.entails = Entail.descendantsOrSelfOf;
+      node.value.invalid = false;
+      selectedValue.value = {} as SearchResultSummary;
+      valueConstraintOperator.value = "<<";
     }
   } else where.value!.is!.splice(props.index, 1);
 }
@@ -204,7 +223,7 @@ async function updateValueTreeRoots(): Promise<string[]> {
 }
 
 .value-text-container {
-  flex: 1 1 0%;
+  flex: 1 1 0;
   width: 100%;
 }
 </style>
